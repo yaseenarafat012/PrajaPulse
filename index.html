@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PrajaPulse — Field Survey & Ward Intelligence CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  /* ── DARK MODE (DEFAULT / PRIMARY) ── */
+  :root, [data-theme="dark"] {
+    --bg: #090d16;
+    --bg2: #111827;
+    --card: #151e2e;
+    --border: #243249;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59,130,246,.15);
+    --green: #10b981;
+    --green-soft: rgba(16,185,129,.15);
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --shadow: 0 18px 40px rgba(0,0,0,.4);
+  }
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --bg2: #ffffff;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #2563eb;
+    --accent-soft: rgba(37,99,235,.1);
+    --green: #059669;
+    --green-soft: rgba(5,150,105,.12);
+    --amber: #d97706;
+    --red: #dc2626;
+    --shadow: 0 10px 28px rgba(15,23,42,.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; min-height: 100vh;
+    transition: background .25s, color .25s;
+  }
+  button, input, select, textarea { font-family: inherit; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 250px; background: var(--bg2); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 20px 14px;
+    position: sticky; top: 0; height: 100vh; flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 22px; font-weight: 800; font-size: 1.15rem; }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 12px; border-radius: 10px; margin-bottom: 4px;
+    font-size: .9rem; font-weight: 500; color: var(--muted);
+    cursor: pointer; transition: .18s; border: none; background: transparent; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--accent-soft); color: var(--text); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); font-size: .76rem; color: var(--muted); }
+
+  /* ── MAIN ── */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    height: 64px; background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 20; gap: 12px;
+  }
+  .topbar h1 { font-size: 1.08rem; font-weight: 700; }
+  .top-actions { display: flex; align-items: center; gap: 10px; }
+  .pill-btn {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: .82rem; font-weight: 600; cursor: pointer;
+  }
+  .pill-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .content { padding: 24px; flex: 1; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; box-shadow: var(--shadow);
+  }
+  .kpi .lbl { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+  .kpi .val { font-size: 1.9rem; font-weight: 800; margin: 6px 0 2px; letter-spacing: -.02em; }
+  .kpi .sub { font-size: .78rem; color: var(--green); font-weight: 600; }
+
+  /* ── CHARTS & BOXES ── */
+  .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin-bottom: 22px; }
+  .box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; box-shadow: var(--shadow);
+  }
+  .box-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+  .box-title { font-size: .96rem; font-weight: 700; }
+
+  /* ── TABLE ── */
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .input, select, textarea {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 9px 12px; border-radius: 9px; font-size: .88rem; outline: none;
+  }
+  .input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 720px; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: .85rem; }
+  th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--bg2); }
+  tr:hover td { background: var(--accent-soft); }
+  .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: .73rem; font-weight: 700; }
+  .tag.bjp { background: rgba(249,115,22,.18); color: #fb923c; }
+  .tag.bjd { background: rgba(16,185,129,.18); color: #34d399; }
+  .tag.inc { background: rgba(59,130,246,.18); color: #60a5fa; }
+  .tag.sat { background: var(--green-soft); color: var(--green); }
+  .tag.dis { background: rgba(239,68,68,.16); color: #f87171; }
+  .tag.neu { background: rgba(245,158,11,.16); color: #fbbf24; }
+
+  /* ── FORM ── */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .fg { display: flex; flex-direction: column; gap: 6px; }
+  .fg.full { grid-column: 1 / -1; }
+  .fg label { font-size: .76rem; font-weight: 600; color: var(--muted); }
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: var(--card); border: 1px solid var(--green);
+    color: var(--text); padding: 12px 18px; border-radius: 12px; box-shadow: var(--shadow);
+    font-size: .88rem; font-weight: 600; display: none; z-index: 99;
+  }
+
+  @media (max-width: 920px) {
+    .sidebar { display: none; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">PP</div>
+      <span>PrajaPulse <span style="color:var(--accent)">CRM</span></span>
+    </div>
+    <button class="nav-item active" onclick="showPage('dash', this)">📊 Dashboard</button>
+    <button class="nav-item" onclick="showPage('responses', this)">📋 Survey Responses</button>
+    <button class="nav-item" onclick="showPage('wards', this)">🗺️ Ward Assignments</button>
+    <button class="nav-item" onclick="showPage('entry', this)">➕ Add Field Entry</button>
+    <div class="sidebar-footer">
+      <div>Mode: <strong id="modeLabel">Demo Preview</strong></div>
+      <div style="margin-top:4px">Connect Google Apps Script URL in code to sync live.</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">Field Operations Dashboard</h1>
+      <div class="top-actions">
+        <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
+        <button class="pill-btn primary" onclick="showPage('entry', document.querySelectorAll('.nav-item')[3])">+ New Entry</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD PAGE -->
+      <section class="page active" id="pg-dash">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">Total Surveys</div><div class="val" id="kTotal">0</div><div class="sub">Live respondent records</div></div>
+          <div class="kpi"><div class="lbl">Active Associates</div><div class="val" id="kAssoc">0</div><div class="sub">Reporting on ground</div></div>
+          <div class="kpi"><div class="lbl">Wards Covered</div><div class="val" id="kWards">0</div><div class="sub">Across municipality</div></div>
+          <div class="kpi"><div class="lbl">Satisfied Voters</div><div class="val" id="kSat">0%</div><div class="sub">Overall sentiment</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-head"><span class="box-title">Local Party Activity</span></div>
+            <canvas id="partyChart" height="190"></canvas>
+          </div>
+          <div class="box">
+            <div class="box-head"><span class="box-title">Top Local Issues</span></div>
+            <canvas id="issueChart" height="190"></canvas>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-head"><span class="box-title">Recent Field Submissions</span></div>
+          <div class="table-wrap" id="recentTable"></div>
+        </div>
+      </section>
+
+      <!-- RESPONSES PAGE -->
+      <section class="page" id="pg-responses">
+        <div class="box">
+          <div class="box-head">
+            <span class="box-title">All Survey Responses</span>
+            <button class="pill-btn" onclick="exportCSV()">⬇ Export CSV</button>
+          </div>
+          <div class="toolbar">
+            <input class="input" id="searchResp" placeholder="Search name, phone, ward, issue…" oninput="renderResponses()" style="flex:1;min-width:200px" />
+            <select id="filterAssoc" onchange="renderResponses()"><option value="">All Associates</option></select>
+            <select id="filterParty" onchange="renderResponses()">
+              <option value="">All Parties</option>
+              <option value="BJP">BJP</option>
+              <option value="BJD">BJD</option>
+              <option value="INC">INC</option>
+            </select>
+          </div>
+          <div class="table-wrap" id="fullRespTable"></div>
+        </div>
+      </section>
+
+      <!-- WARDS PAGE -->
+      <section class="page" id="pg-wards">
+        <div class="box">
+          <div class="box-head"><span class="box-title">Ward Assignment Master</span></div>
+          <div class="table-wrap" id="wardTable"></div>
+        </div>
+      </section>
+
+      <!-- ADD ENTRY PAGE -->
+      <section class="page" id="pg-entry">
+        <div class="box">
+          <div class="box-head"><span class="box-title">Daily Field Associate Survey Entry</span></div>
+          <form id="entryForm">
+            <div class="form-grid">
+              <div class="fg"><label>Field Associate Name</label><input name="associate" required placeholder="e.g. Atul Singh" /></div>
+              <div class="fg"><label>Date</label><input name="date" type="date" required /></div>
+              <div class="fg"><label>Respondent Name</label><input name="respondent" required placeholder="Voter name" /></div>
+              <div class="fg"><label>Phone Number</label><input name="phone" required placeholder="10-digit mobile" /></div>
+              <div class="fg"><label>Assembly</label><input name="assembly" value="Jagatsinghpur" required /></div>
+              <div class="fg"><label>Block / Municipality</label><input name="block" value="Jagatsinghpur" required /></div>
+              <div class="fg"><label>Ward Number</label><input name="ward" required placeholder="e.g. 09" /></div>
+              <div class="fg"><label>Booth No</label><input name="booth" placeholder="e.g. 13" /></div>
+              <div class="fg"><label>Religion / Caste</label><input name="religion" placeholder="e.g. Hindu/OBC" /></div>
+              <div class="fg"><label>Most Active Party</label>
+                <select name="q6_party"><option>BJP</option><option>BJD</option><option>INC</option><option>Other</option></select>
+              </div>
+              <div class="fg"><label>Overall Satisfaction</label>
+                <select name="q10_overall">
+                  <option>(A) Very Satisfied</option>
+                  <option selected>(B) Satisfied</option>
+                  <option>(C) Neutral</option>
+                  <option>(D) Dissatisfied</option>
+                </select>
+              </div>
+              <div class="fg"><label>Biggest Local Issue</label><input name="q2_issue" placeholder="Road, Drainage, Sewage..." required /></div>
+              <div class="fg full"><label>Main Suggestion / Feedback</label><textarea name="o6_suggestion" rows="3" placeholder="Voter's main suggestion for development…"></textarea></div>
+            </div>
+            <button type="submit" class="pill-btn primary" style="margin-top:18px;padding:12px 24px">💾 Save Survey Entry</button>
+          </form>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // ── BACKEND CONFIG ──
+  // Paste your Google Apps Script Web App URL here & set USE_BACKEND = true
+  const API_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL';
+  const USE_BACKEND = false;
+
+  // ── THEME (DARK MODE PRIMARY) ──
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem('pp_theme') || 'dark';
+  applyTheme(savedTheme);
+
+  function applyTheme(t) {
+    root.setAttribute('data-theme', t);
+    localStorage.setItem('pp_theme', t);
+    document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+  }
+  function toggleTheme() {
+    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+
+  // ── SAMPLE DATA (matches your Google Sheet structure) ──
+  let responses = [
+    { associate:'Atul Singh', date:'21-12-2026', respondent:'Sameer Dash', phone:'9861166418', ward:'09', booth:'13', religion:'Hindu/OBC', issue:'Road, Drainage', party:'BJP', overall:'(B) Satisfied', suggestion:'Focus on local issues' },
+    { associate:'Abu Hanzala', date:'21-12-2026', respondent:'Jaganntha Das', phone:'8908407241', ward:'13', booth:'19, 20', religion:'Hindu/SC', issue:'Drainage', party:'BJD', overall:'(D) Dissatisfied', suggestion:'Sewage treatment plant needed' },
+    { associate:'Atul Kumar', date:'21-12-2026', respondent:'Pradipta sahoo', phone:'9778668508', ward:'9', booth:'13', religion:'Hindu/Baniya', issue:'Road, Drainage', party:'BJP', overall:'(B) Satisfied', suggestion:'Drainage, Road sahi ho' },
+    { associate:'Abu Hanzala', date:'21-12-2026', respondent:'Narayan Prasad Nayak', phone:'9937179067', ward:'13', booth:'19, 20', religion:'Hindu/OBC', issue:'Road, Drainage, Sewage, Electricity', party:'BJP', overall:'(C) Neutral', suggestion:'Gas pipeline & sewage system' }
+  ];
+
+  let wards = [
+    { ward:'1', label:'Ward 1', associate:'Atul Singh', contact:'9693314316', date:'16-12-2026' },
+    { ward:'2', label:'Ward 2', associate:'Suhail', contact:'9922323851', date:'18-12-2026' },
+    { ward:'3', label:'Ward 3', associate:'Suhail', contact:'9922323851', date:'19-12-2026' },
+    { ward:'4', label:'Ward 4', associate:'Atul Singh', contact:'9693314316', date:'17-12-2026' }
+  ];
+
+  // ── NAV ──
+  function showPage(id, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('pg-' + id).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.classList.add('active');
+    const titles = { dash:'Field Operations Dashboard', responses:'Survey Responses', wards:'Ward Assignment Master', entry:'Add Field Entry' };
+    document.getElementById('pageTitle').textContent = titles[id];
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 2800);
+  }
+
+  // ── LOAD LIVE DATA FROM GOOGLE SHEET ──
+  async function loadData() {
+    if (!USE_BACKEND) {
+      renderAll();
+      return;
+    }
+    document.getElementById('modeLabel').textContent = 'Live Google Sheet';
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      if (data.status === 'ok') {
+        responses = data.responses.map(r => ({
+          associate: r['Field Associate Name'] || '',
+          date: r['Date'] || '',
+          respondent: r['Respondent Name'] || '',
+          phone: r['Phone number'] || '',
+          ward: String(r['Ward Number'] || ''),
+          booth: String(r['Booth No'] || ''),
+          religion: r['Religion/Cast'] || '',
+          issue: r[Object.keys(r).find(k => k.includes('2. What is the biggest local issue'))] || '',
+          party: r[Object.keys(r).find(k => k.includes('6. Which party is most active'))] || '',
+          overall: r[Object.keys(r).find(k => k.includes('10. What is your overall satisfaction'))] || '',
+          suggestion: r[Object.keys(r).find(k => k.includes('6. What is your main suggestion'))] || ''
+        }));
+        if (data.wards.length) {
+          wards = data.wards.map(w => ({
+            ward: w['Ward No.'], label: w['Ward Label'],
+            associate: w['Assigned Field Associate'], contact: w['Contact No.'], date: w['Date']
+          }));
+        }
+      }
+    } catch (e) { console.error(e); }
+    renderAll();
+  }
+
+  let partyChartInst, issueChartInst;
+
+  function renderAll() {
+    // KPIs
+    document.getElementById('kTotal').textContent = responses.length;
+    const assocSet = new Set(responses.map(r => r.associate).filter(Boolean));
+    document.getElementById('kAssoc').textContent = assocSet.size;
+    const wardSet = new Set(responses.map(r => String(r.ward).trim()).filter(Boolean));
+    document.getElementById('kWards').textContent = wardSet.size;
+    const satCount = responses.filter(r => /Satisfied/i.test(r.overall) && !/Dissatisfied/i.test(r.overall)).length;
+    document.getElementById('kSat').textContent = responses.length ? Math.round((satCount / responses.length) * 100) + '%' : '0%';
+
+    // Associate dropdown
+    const sel = document.getElementById('filterAssoc');
+    sel.innerHTML = '<option value="">All Associates</option>' + [...assocSet].map(a => `<option>${a}</option>`).join('');
+
+    // Charts
+    const partyCounts = {};
+    const issueCounts = {};
+    responses.forEach(r => {
+      if (r.party) partyCounts[r.party] = (partyCounts[r.party] || 0) + 1;
+      (r.issue || '').split(',').map(s => s.trim()).filter(Boolean).forEach(i => {
+        issueCounts[i] = (issueCounts[i] || 0) + 1;
+      });
+    });
+
+    if (partyChartInst) partyChartInst.destroy();
+    partyChartInst = new Chart(document.getElementById('partyChart'), {
+      type: 'doughnut',
+      data: {
+        labels: Object.keys(partyCounts),
+        datasets: [{ data: Object.values(partyCounts), backgroundColor: ['#f97316','#10b981','#3b82f6','#a855f7'], borderWidth: 0 }]
+      },
+      options: { plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } } }
+    });
+
+    if (issueChartInst) issueChartInst.destroy();
+    issueChartInst = new Chart(document.getElementById('issueChart'), {
+      type: 'bar',
+      data: {
+        labels: Object.keys(issueCounts),
+        datasets: [{ label: 'Mentions', data: Object.values(issueCounts), backgroundColor: '#3b82f6', borderRadius: 6 }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+          y: { ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: 'rgba(148,163,184,.12)' } }
+        }
+      }
+    });
+
+    // Recent table
+    document.getElementById('recentTable').innerHTML = buildTable(responses.slice(-5).reverse());
+    renderResponses();
+
+    // Wards table
+    document.getElementById('wardTable').innerHTML = `<table>
+      <tr><th>Ward No</th><th>Label</th><th>Assigned Associate</th><th>Contact</th><th>Date</th></tr>
+      ${wards.map(w => `<tr><td><strong>${w.ward}</strong></td><td>${w.label}</td><td>${w.associate}</td><td>${w.contact}</td><td>${w.date}</td></tr>`).join('')}
+    </table>`;
+  }
+
+  function renderResponses() {
+    const q = document.getElementById('searchResp').value.toLowerCase();
+    const fa = document.getElementById('filterAssoc').value;
+    const fp = document.getElementById('filterParty').value;
+    const list = responses.filter(r => {
+      const mQ = !q || JSON.stringify(r).toLowerCase().includes(q);
+      const mA = !fa || r.associate === fa;
+      const mP = !fp || r.party === fp;
+      return mQ && mA && mP;
+    });
+    document.getElementById('fullRespTable').innerHTML = buildTable(list);
+  }
+
+  function buildTable(list) {
+    if (!list.length) return '<p style="color:var(--muted);padding:16px">No matching records found.</p>';
+    return `<table>
+      <tr><th>Date</th><th>Associate</th><th>Respondent</th><th>Ward / Booth</th><th>Issue</th><th>Party</th><th>Sentiment</th></tr>
+      ${list.map(r => {
+        const pCls = (r.party || '').toLowerCase();
+        const sCls = /Dissatisfied/i.test(r.overall) ? 'dis' : /Satisfied/i.test(r.overall) ? 'sat' : 'neu';
+        return `<tr>
+          <td>${r.date}</td>
+          <td><strong>${r.associate}</strong></td>
+          <td>${r.respondent}<div style="font-size:.75rem;color:var(--muted)">${r.phone}</div></td>
+          <td>W-${r.ward} / B-${r.booth}</td>
+          <td>${r.issue}</td>
+          <td><span class="tag ${pCls}">${r.party}</span></td>
+          <td><span class="tag ${sCls}">${r.overall}</span></td>
+        </tr>`;
+      }).join('')}
+    </table>`;
+  }
+
+  // ── SUBMIT ENTRY ──
+  document.getElementById('entryForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const payload = Object.fromEntries(fd.entries());
+    responses.push({
+      associate: payload.associate, date: payload.date, respondent: payload.respondent,
+      phone: payload.phone, ward: payload.ward, booth: payload.booth,
+      religion: payload.religion, issue: payload.q2_issue, party: payload.q6_party,
+      overall: payload.q10_overall, suggestion: payload.o6_suggestion
+    });
+    if (USE_BACKEND) {
+      await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+    }
+    e.target.reset();
+    renderAll();
+    toast('✓ Entry saved successfully!');
+  });
+
+  function exportCSV() {
+    const header = ['Date','Associate','Respondent','Phone','Ward','Booth','Issue','Party','Sentiment','Suggestion'];
+    const rows = responses.map(r => [r.date,r.associate,r.respondent,r.phone,r.ward,r.booth,`"${r.issue}"`,r.party,r.overall,`"${r.suggestion}"`].join(','));
+    const blob = new Blob([header.join(',') + '\n' + rows.join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'PrajaPulse_Responses.csv'; a.click();
+  }
+
+  loadData();
+</script>
+</body>
+</html>
