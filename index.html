@@ -3,77 +3,107 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PrajaPulse Enterprise — Universal Election & Field Survey CRM</title>
+<title>PrajaPulse Enterprise — Election Survey, GPS Attendance & CRM</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
+  /* ── DARK MODE PRIMARY (Vibrant Enterprise Palette) ── */
   :root, [data-theme="dark"] {
-    --bg: #080c14; --bg2: #0f172a; --card: #151f33; --border: #24324d;
-    --text: #f1f5f9; --muted: #94a3b8; --accent: #10b981; --accent2: #3b82f6;
-    --accent-soft: rgba(16,185,129,.14); --blue-soft: rgba(59,130,246,.14);
-    --amber: #f59e0b; --red: #ef4444; --shadow: 0 14px 34px rgba(0,0,0,.38);
+    --bg: #070b14; --bg2: #0d1424; --card: #121b2f; --border: #22304d;
+    --text: #f1f5f9; --muted: #94a3b8;
+    --emerald: #10b981; --cyan: #06b6d4; --indigo: #6366f1; --amber: #f59e0b; --rose: #f43f5e;
+    --emerald-soft: rgba(16,185,129,.15); --cyan-soft: rgba(6,182,212,.15);
+    --indigo-soft: rgba(99,102,241,.16); --amber-soft: rgba(245,158,11,.16); --rose-soft: rgba(244,63,94,.16);
+    --shadow: 0 16px 38px rgba(0,0,0,.45);
   }
   [data-theme="light"] {
-    --bg: #f1f5f9; --bg2: #ffffff; --card: #ffffff; --border: #e2e8f0;
-    --text: #0f172a; --muted: #475569; --accent: #059669; --accent2: #2563eb;
-    --accent-soft: rgba(5,150,105,.12); --blue-soft: rgba(37,99,235,.1);
-    --amber: #d97706; --red: #dc2626; --shadow: 0 10px 24px rgba(15,23,42,.08);
+    --bg: #f1f5f9; --bg2: #ffffff; --card: #ffffff; --border: #dbe3ee;
+    --text: #0f172a; --muted: #475569;
+    --emerald: #059669; --cyan: #0284c7; --indigo: #4f46e5; --amber: #d97706; --rose: #e11d48;
+    --emerald-soft: rgba(5,150,105,.12); --cyan-soft: rgba(2,132,199,.12);
+    --indigo-soft: rgba(79,70,229,.12); --amber-soft: rgba(217,119,6,.12); --rose-soft: rgba(225,29,72,.12);
+    --shadow: 0 10px 26px rgba(15,23,42,.08);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
   button, input, select, textarea { font-family: inherit; }
 
+  /* ── LOGIN SCREEN ── */
+  #loginScreen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: radial-gradient(circle at 20% 20%, rgba(16,185,129,.14), transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(99,102,241,.14), transparent 45%), var(--bg);
+  }
+  .login-card {
+    width: 100%; max-width: 430px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 34px 30px; box-shadow: var(--shadow);
+  }
+  .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .logo-box {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--emerald), var(--cyan)); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.05rem;
+  }
+  .demo-box {
+    margin-top: 16px; padding: 12px; border-radius: 10px; background: var(--bg2);
+    border: 1px dashed var(--border); font-size: .76rem; color: var(--muted); line-height: 1.65;
+  }
+  .demo-box strong { color: var(--text); }
+
+  /* ── APP SHELL ── */
+  #appShell { display: none; min-height: 100vh; }
   .sidebar {
-    width: 256px; background: var(--bg2); border-right: 1px solid var(--border);
+    width: 260px; background: var(--bg2); border-right: 1px solid var(--border);
     padding: 20px 14px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; flex-shrink: 0;
   }
-  .brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
-  .logo-box {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: linear-gradient(135deg, #10b981, #0ea5e9); color: #fff;
-    display: flex; align-items: center; justify-content: center; font-weight: 800;
-  }
-  .brand h2 { font-size: 1.05rem; font-weight: 800; }
-  .brand small { color: var(--muted); font-size: .72rem; display: block; }
-  .nav-lbl { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 10px 10px 6px; font-weight: 700; }
+  .nav-lbl { font-size: .68rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); padding: 12px 10px 6px; font-weight: 700; }
   .nav-btn {
     width: 100%; display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; padding: 10px 12px; border-radius: 10px; margin-bottom: 4px;
-    background: transparent; border: none; color: var(--muted); font-size: .88rem; font-weight: 600; cursor: pointer;
+    padding: 10px 12px; border-radius: 10px; margin-bottom: 4px;
+    background: transparent; border: none; color: var(--muted); font-size: .88rem; font-weight: 600; cursor: pointer; transition: .15s;
   }
-  .nav-btn:hover { background: var(--accent-soft); color: var(--text); }
-  .nav-btn.active { background: var(--accent-soft); color: var(--accent); }
+  .nav-btn:hover { background: var(--emerald-soft); color: var(--text); }
+  .nav-btn.active { background: linear-gradient(90deg, var(--emerald-soft), transparent); color: var(--emerald); border-left: 3px solid var(--emerald); }
   .nav-count { background: var(--card); border: 1px solid var(--border); color: var(--text); font-size: .7rem; padding: 2px 7px; border-radius: 999px; }
-  .side-foot { margin-top: auto; border-top: 1px solid var(--border); padding-top: 14px; font-size: .75rem; color: var(--muted); }
-  .admin-chip { display: flex; align-items: center; gap: 10px; margin-top: 10px; background: var(--card); padding: 10px; border-radius: 10px; border: 1px solid var(--border); }
-  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+  .side-foot { margin-top: auto; border-top: 1px solid var(--border); padding-top: 14px; }
+  .user-chip { display: flex; align-items: center; gap: 10px; background: var(--card); padding: 10px; border-radius: 11px; border: 1px solid var(--border); margin-bottom: 10px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--indigo-soft); color: var(--indigo); display: flex; align-items: center; justify-content: center; font-weight: 800; }
 
   .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .topbar {
-    height: 64px; background: var(--bg2); border-bottom: 1px solid var(--border);
-    padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    position: sticky; top: 0; z-index: 30;
+    height: 66px; background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30;
   }
-  .topbar h1 { font-size: 1.05rem; font-weight: 700; }
+  .topbar h1 { font-size: 1.08rem; font-weight: 700; }
   .top-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
   .btn {
     padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border);
-    background: var(--card); color: var(--text); font-size: .82rem; font-weight: 600; cursor: pointer;
+    background: var(--card); color: var(--text); font-size: .82rem; font-weight: 600; cursor: pointer; transition: .15s;
   }
-  .btn:hover { border-color: var(--accent); }
-  .btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn.red { color: var(--red); border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.08); }
+  .btn:hover { border-color: var(--emerald); }
+  .btn.pri { background: linear-gradient(135deg, var(--emerald), #059669); border-color: transparent; color: #fff; }
+  .btn.cyan { background: linear-gradient(135deg, var(--cyan), #0284c7); border-color: transparent; color: #fff; }
+  .btn.indigo { background: linear-gradient(135deg, var(--indigo), #4f46e5); border-color: transparent; color: #fff; }
+  .btn.red { color: var(--rose); border-color: rgba(244,63,94,.4); background: var(--rose-soft); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+
   .content { padding: 24px; }
   .page { display: none; }
   .page.active { display: block; }
 
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  /* ── COLORFUL KPI CARDS ── */
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
   .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 20px; }
-  .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 20px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
-  .kpi-lbl { font-size: .74rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-  .kpi-val { font-size: 1.85rem; font-weight: 800; margin: 6px 0 2px; }
-  .kpi-sub { font-size: .76rem; color: var(--accent); font-weight: 600; }
+  .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 18px; box-shadow: var(--shadow); }
+  .kpi { position: relative; overflow: hidden; }
+  .kpi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--kpi-c, var(--emerald)); }
+  .kpi-lbl { font-size: .73rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  .kpi-val { font-size: 1.95rem; font-weight: 800; margin: 6px 0 2px; color: var(--kpi-c, var(--text)); }
+  .kpi-sub { font-size: .76rem; color: var(--muted); }
+
   .zone-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; text-align: center; background: var(--bg2); padding: 10px; border-radius: 10px; border: 1px solid var(--border); }
   .zone-mini strong { display: block; font-size: 1.15rem; }
   .zone-mini span { font-size: .7rem; color: var(--muted); }
@@ -84,173 +114,250 @@
     padding: 9px 12px; border-radius: 9px; font-size: .85rem; outline: none; width: 100%;
   }
   .toolbar .input, .toolbar select { width: auto; }
-  .input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-  .tabs { display: inline-flex; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 4px; }
-  .tab { padding: 6px 12px; border-radius: 7px; border: none; background: transparent; color: var(--muted); font-size: .8rem; font-weight: 600; cursor: pointer; }
-  .tab.active { background: var(--accent-soft); color: var(--accent); }
+  .input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
 
   .tw { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; min-width: 720px; }
   th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: .84rem; vertical-align: middle; }
   th { font-size: .71rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--bg2); }
+  tr:hover td { background: rgba(255,255,255,.025); }
   .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: .72rem; font-weight: 700; }
-  .b-green { background: var(--accent-soft); color: var(--accent); }
-  .b-blue { background: var(--blue-soft); color: var(--accent2); }
-  .b-amber { background: rgba(245,158,11,.16); color: var(--amber); }
-  .b-red { background: rgba(239,68,68,.16); color: var(--red); }
+  .b-green { background: var(--emerald-soft); color: var(--emerald); }
+  .b-cyan { background: var(--cyan-soft); color: var(--cyan); }
+  .b-amber { background: var(--amber-soft); color: var(--amber); }
+  .b-red { background: var(--rose-soft); color: var(--rose); }
 
   .sec-div {
-    margin: 22px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
-    font-size: .88rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .05em;
+    margin: 20px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border);
+    font-size: .84rem; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: .06em;
   }
-  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 13px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
   .fg { display: flex; flex-direction: column; gap: 5px; }
   .fg.full { grid-column: 1 / -1; }
-  .fg label { font-size: .76rem; color: var(--muted); font-weight: 600; line-height: 1.35; }
-  .chk-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-  .chk-pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
-    border-radius: 8px; background: var(--bg2); border: 1px solid var(--border); font-size: .8rem; cursor: pointer;
-  }
+  .fg label { font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .chk-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chk-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: var(--bg2); border: 1px solid var(--border); font-size: .8rem; cursor: pointer; }
   .chk-pill input { width: auto; }
-  .modal-ov { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; align-items: center; justify-content: center; z-index: 90; padding: 16px; }
+
+  .map-frame { width: 100%; height: 240px; border: 1px solid var(--border); border-radius: 12px; margin-top: 12px; background: var(--bg2); }
+  .modal-ov { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 90; padding: 16px; }
   .modal-ov.open { display: flex; }
   .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; }
-  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--card); border: 1px solid var(--accent); padding: 11px 16px; border-radius: 10px; font-size: .84rem; font-weight: 600; display: none; z-index: 120; box-shadow: var(--shadow); }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--card); border: 1px solid var(--emerald); padding: 11px 16px; border-radius: 10px; font-size: .84rem; font-weight: 600; display: none; z-index: 120; box-shadow: var(--shadow); }
   @media (max-width: 920px) { .sidebar { display: none; } .grid-2 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <div class="brand">
+<!-- ══════════════════ 1. LOGIN SCREEN ══════════════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
       <div class="logo-box">PP</div>
-      <div><h2>PrajaPulse</h2><small>Enterprise Election CRM</small></div>
-    </div>
-    <div class="nav-lbl">Field Workspace</div>
-    <button class="nav-btn active" onclick="go('dash', this)"><span>📊 Dashboard</span><span class="nav-count" id="navTotal">0</span></button>
-    <button class="nav-btn" onclick="go('report', this)"><span>📈 Reporting</span></button>
-    <button class="nav-btn" onclick="go('places', this)"><span>📍 Places & Hierarchy</span></button>
-    <button class="nav-btn" onclick="go('attendance', this)"><span>📅 Attendance</span></button>
-    <button class="nav-btn" onclick="go('users', this)"><span>👥 Users / Staff</span></button>
-    <button class="nav-btn" onclick="go('entry', this)"><span>➕ New Survey Entry</span></button>
-    <div class="side-foot">
-      <div>Mode: <strong id="modeTxt">Demo Ready</strong></div>
-      <div class="admin-chip">
-        <div class="avatar">A</div>
-        <div><strong style="color:var(--text);font-size:.82rem">Admin Management</strong><div style="font-size:.7rem">Full Control</div></div>
+      <div>
+        <h2 style="font-size:1.25rem">PrajaPulse Enterprise</h2>
+        <small style="color:var(--muted)">Role-Based Election & Field Operations CRM</small>
       </div>
+    </div>
+    <form id="loginForm">
+      <div class="fg" style="margin-bottom:12px">
+        <label>Email or Mobile Number</label>
+        <input class="input" id="loginId" required placeholder="admin@prajapulse.in or 9693314316" />
+      </div>
+      <div class="fg" style="margin-bottom:16px">
+        <label>PIN / Password</label>
+        <input class="input" id="loginPin" type="password" required placeholder="••••" />
+      </div>
+      <button type="submit" class="btn pri" style="width:100%;padding:11px;font-size:.92rem">Sign In Securely →</button>
+    </form>
+    <div class="demo-box">
+      <div><strong>Admin Login:</strong> admin@prajapulse.in  |  PIN: <strong>1234</strong></div>
+      <div><strong>Field Staff (Atul):</strong> atul@prajapulse.in (or 9693314316)  |  PIN: <strong>1111</strong></div>
+      <div><strong>Field Staff (Hanzala):</strong> hanzala@prajapulse.in  |  PIN: <strong>2222</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ 2. MAIN APP SHELL ══════════════════ -->
+<div id="appShell">
+  <aside class="sidebar">
+    <div class="login-brand" style="padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:10px">
+      <div class="logo-box" style="width:36px;height:36px;font-size:.95rem">PP</div>
+      <div><strong style="font-size:1rem">PrajaPulse</strong><div style="font-size:.7rem;color:var(--muted)" id="roleBanner">Admin Panel</div></div>
+    </div>
+
+    <div class="nav-lbl">Workspace</div>
+    <button class="nav-btn admin-only active" data-pg="dash" onclick="go('dash', this)"><span>📊 Dashboard</span><span class="nav-count" id="navTotal">0</span></button>
+    <button class="nav-btn admin-only" data-pg="report" onclick="go('report', this)"><span>📈 Reporting & Export</span></button>
+    <button class="nav-btn admin-only" data-pg="places" onclick="go('places', this)"><span>📍 Places & Hierarchy</span></button>
+    <button class="nav-btn" data-pg="attendance" onclick="go('attendance', this)"><span>🛰️ GPS Attendance</span></button>
+    <button class="nav-btn admin-only" data-pg="users" onclick="go('users', this)"><span>👥 Users / Staff</span></button>
+    <button class="nav-btn" data-pg="entry" onclick="go('entry', this)"><span>➕ New Survey Entry</span></button>
+
+    <div class="side-foot">
+      <div class="user-chip">
+        <div class="avatar" id="uAvatar">A</div>
+        <div style="min-width:0">
+          <strong style="font-size:.82rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="uNameChip">Admin</strong>
+          <small style="color:var(--emerald);font-size:.7rem" id="uRoleChip">Admin</small>
+        </div>
+      </div>
+      <button class="btn red" style="width:100%" onclick="logout()">🚪 Logout</button>
     </div>
   </aside>
 
-  <!-- MAIN -->
   <div class="main">
     <header class="topbar">
-      <h1 id="pageTitle">Field Survey Dashboard</h1>
+      <h1 id="pageTitle">Field Operations Dashboard</h1>
       <div class="top-r">
         <input type="date" id="globalDate" class="input" style="width:auto" onchange="onDateChange()" />
         <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
-        <button class="btn pri" onclick="go('entry', document.querySelectorAll('.nav-btn')[5])">+ New Survey</button>
+        <button class="btn pri" onclick="go('entry')">+ New Survey</button>
       </div>
     </header>
 
     <div class="content">
 
-      <!-- 1. DASHBOARD -->
-      <section class="page active" id="pg-dash">
+      <!-- ── DASHBOARD (ADMIN) ── -->
+      <section class="page" id="pg-dash">
         <div class="grid-4">
-          <div class="card"><div class="kpi-lbl">Total Surveys</div><div class="kpi-val" id="dTotal">0</div><div class="kpi-sub">All records</div></div>
-          <div class="card"><div class="kpi-lbl">Submitted</div><div class="kpi-val" id="dSub">0</div><div class="kpi-sub">Synced profiles</div></div>
-          <div class="card"><div class="kpi-lbl">Drafts Pending</div><div class="kpi-val" id="dDraft" style="color:var(--amber)">0</div><div class="kpi-sub">Need completion</div></div>
-          <div class="card"><div class="kpi-lbl">Active Staff</div><div class="kpi-val" id="dStaff">0</div><div class="kpi-sub">Enabled users</div></div>
+          <div class="card kpi" style="--kpi-c:var(--cyan)"><div class="kpi-lbl">Selected Date Entries</div><div class="kpi-val" id="dDateCnt">0</div><div class="kpi-sub" id="dDateSub">Today</div></div>
+          <div class="card kpi" style="--kpi-c:var(--indigo)"><div class="kpi-lbl">Active Associates</div><div class="kpi-val" id="dStaff">0</div><div class="kpi-sub">Reporting on ground</div></div>
+          <div class="card kpi" style="--kpi-c:var(--emerald)"><div class="kpi-lbl">Total Entries (All Dates)</div><div class="kpi-val" id="dTotal">0</div><div class="kpi-sub">Synced records</div></div>
+          <div class="card kpi" style="--kpi-c:var(--amber)"><div class="kpi-lbl">High Satisfaction</div><div class="kpi-val" id="dSat">0%</div><div class="kpi-sub">Very Satisfied / Satisfied</div></div>
         </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="toolbar" style="justify-content:space-between;margin-bottom:10px">
+              <strong style="font-size:.95rem">Submissions by Date & Location</strong>
+              <select id="dashGroupBy" onchange="renderDashCharts()">
+                <option value="ward">Group by Ward</option>
+                <option value="assembly">Group by Assembly</option>
+                <option value="lokSabha">Group by Lok Sabha</option>
+                <option value="district">Group by District</option>
+                <option value="state">Group by State</option>
+              </select>
+            </div>
+            <canvas id="wardDateChart" height="190"></canvas>
+          </div>
+          <div class="card">
+            <div class="toolbar" style="justify-content:space-between;margin-bottom:10px">
+              <strong style="font-size:.95rem">Field Associate Performance</strong>
+              <span style="font-size:.74rem;color:var(--muted)">Cyan: Selected Date · Green: All-Time</span>
+            </div>
+            <canvas id="faPerfChart" height="190"></canvas>
+          </div>
+        </div>
+
         <div class="card">
           <div class="toolbar" style="justify-content:space-between">
-            <div class="tabs">
-              <button class="tab active" onclick="setDashTab('all', this)">All</button>
-              <button class="tab" onclick="setDashTab('Submitted', this)">Submitted</button>
-              <button class="tab" onclick="setDashTab('Draft', this)">Drafts</button>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <input class="input" id="dashSearch" placeholder="Search voter, party, ward…" oninput="renderDashTable()" />
-              <button class="btn" onclick="exportSurveysCSV()">⬇ Download Report</button>
-            </div>
+            <strong style="font-size:.95rem">Recent Field Submissions</strong>
+            <input class="input" id="dashSearch" placeholder="Search voter, staff, ward, party…" oninput="renderDashTable()" />
           </div>
           <div class="tw" id="dashTable"></div>
         </div>
       </section>
 
-      <!-- 2. REPORTING -->
+      <!-- ── REPORTING & MULTI-FORMAT EXPORT (ADMIN) ── -->
       <section class="page" id="pg-report">
-        <div class="grid-2">
-          <div class="card"><h3 style="margin-bottom:12px;font-size:.95rem">Most Active Party (Local Perception)</h3><canvas id="partyChart" height="190"></canvas></div>
-          <div class="card"><h3 style="margin-bottom:12px;font-size:.95rem">Top Local Issues</h3><canvas id="issueChart" height="190"></canvas></div>
+        <div class="card" style="margin-bottom:18px">
+          <h3 style="font-size:1rem;margin-bottom:12px">📥 Date-Wise Data Export Center</h3>
+          <div class="toolbar">
+            <select id="repDateMode" onchange="renderReporting()">
+              <option value="selected">Selected Date Only</option>
+              <option value="all">All Dates</option>
+            </select>
+            <input type="date" id="repDate" class="input" onchange="renderReporting()" />
+            <span class="badge b-cyan" id="repMatchCount">0 records matched</span>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn pri" onclick="exportExcel()">📊 Download Excel (.xlsx)</button>
+            <button class="btn cyan" onclick="exportCSV()">📄 Download CSV (Google Sheets)</button>
+            <button class="btn indigo" onclick="exportTXT()">📝 Download Text (.txt)</button>
+            <button class="btn" onclick="exportJSON()">🗂️ Download JSON (.json)</button>
+          </div>
         </div>
-        <div class="card">
-          <h3 style="margin-bottom:12px;font-size:.95rem">Associate Performance Snapshot</h3>
-          <div class="tw" id="reportTable"></div>
+
+        <div class="grid-2">
+          <div class="card"><strong style="display:block;margin-bottom:12px">Party-Wise Local Activity</strong><canvas id="partyChart" height="190"></canvas></div>
+          <div class="card"><strong style="display:block;margin-bottom:12px">Top Local Issues</strong><canvas id="issueChart" height="190"></canvas></div>
         </div>
       </section>
 
-      <!-- 3. PLACES -->
+      <!-- ── PLACES (ADMIN) ── -->
       <section class="page" id="pg-places">
         <div class="card" style="margin-bottom:16px">
           <div class="toolbar" style="justify-content:space-between;margin-bottom:0">
             <div>
-              <h3 style="font-size:1rem">Pan-India Election Location Hierarchy</h3>
-              <p style="font-size:.82rem;color:var(--muted);margin-top:2px">State → Lok Sabha → Assembly → District → Block/ULB → Panchayat/Municipality → Village/Ward → Booth</p>
+              <h3 style="font-size:1rem">Pan-India Location Hierarchy</h3>
+              <p style="font-size:.82rem;color:var(--muted)">State → Lok Sabha → Assembly → District → Block/ULB → Panchayat/Municipality → Village/Ward → Booth</p>
             </div>
             <button class="btn pri" onclick="openModal('placeModal')">+ Add Location</button>
           </div>
         </div>
         <div class="card">
-          <div class="toolbar"><input class="input" id="placeSearch" placeholder="Filter by State, District, Ward…" oninput="renderPlaces()" style="flex:1;min-width:220px" /></div>
+          <div class="toolbar"><input class="input" id="placeSearch" placeholder="Filter places…" oninput="renderPlaces()" style="flex:1;min-width:220px" /></div>
           <div class="tw" id="placeTable"></div>
         </div>
       </section>
 
-      <!-- 4. ATTENDANCE -->
+      <!-- ── GPS ATTENDANCE (BOTH: RESTRICTED FOR STAFF, FULL FOR ADMIN) ── -->
       <section class="page" id="pg-attendance">
-        <div class="grid-3" id="attZoneCards"></div>
-        <div class="card">
-          <div class="toolbar" style="justify-content:space-between">
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <input class="input" id="attSearch" placeholder="Search staff…" oninput="renderAttendance()" />
-              <select id="attZoneFilter" onchange="renderAttendance()"><option value="">All Zones</option></select>
+        <!-- Field Staff Self GPS Check-in Card -->
+        <div id="staffAttCard" class="card" style="margin-bottom:18px;display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div>
+              <h3 style="font-size:1.05rem">🛰️ Daily GPS Attendance Check-In</h3>
+              <p style="font-size:.82rem;color:var(--muted);margin-top:3px">Mandatory Live GPS required. Ek din mein sirf ek baar mark hoga (cannot be edited after marking).</p>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn" onclick="exportAttendanceCSV()">⬇ Attendance CSV</button>
-              <button class="btn pri" onclick="saveAttendance()">💾 Save Attendance</button>
-            </div>
+            <button class="btn pri" id="btnMarkGPS" onclick="markSelfGPS()">📍 Capture GPS & Mark Present</button>
           </div>
-          <div class="tw" id="attTable"></div>
+          <div id="gpsStatusBox" style="margin-top:12px;font-size:.84rem;color:var(--cyan)"></div>
+          <iframe id="gpsMapPreview" class="map-frame" style="display:none" loading="lazy"></iframe>
+        </div>
+
+        <!-- Admin Full Attendance Management -->
+        <div id="adminAttPanel" style="display:none">
+          <div class="grid-3" id="attZoneCards"></div>
+          <div class="card">
+            <div class="toolbar" style="justify-content:space-between">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <input class="input" id="attSearch" placeholder="Search staff…" oninput="renderAttendance()" />
+                <select id="attZoneFilter" onchange="renderAttendance()"><option value="">All Zones</option></select>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn cyan" onclick="exportAttendanceExcel()">⬇ Export Attendance (.xlsx)</button>
+                <button class="btn pri" onclick="saveAttendance()">💾 Save Attendance</button>
+              </div>
+            </div>
+            <div class="tw" id="attTable"></div>
+          </div>
         </div>
       </section>
 
-      <!-- 5. USERS -->
+      <!-- ── USERS / STAFF (ADMIN ONLY) ── -->
       <section class="page" id="pg-users">
         <div class="grid-4">
-          <div class="card"><div class="kpi-lbl">Total Users</div><div class="kpi-val" id="uTotal">0</div></div>
-          <div class="card"><div class="kpi-lbl">Active</div><div class="kpi-val" id="uActive" style="color:var(--accent)">0</div></div>
-          <div class="card"><div class="kpi-lbl">Blocked</div><div class="kpi-val" id="uBlocked" style="color:var(--red)">0</div></div>
-          <div class="card"><div class="kpi-lbl">Field Associates</div><div class="kpi-val" id="uFA">0</div></div>
+          <div class="card kpi" style="--kpi-c:var(--cyan)"><div class="kpi-lbl">Total Staff</div><div class="kpi-val" id="uTotal">0</div></div>
+          <div class="card kpi" style="--kpi-c:var(--emerald)"><div class="kpi-lbl">Active</div><div class="kpi-val" id="uActive">0</div></div>
+          <div class="card kpi" style="--kpi-c:var(--rose)"><div class="kpi-lbl">Blocked</div><div class="kpi-val" id="uBlocked">0</div></div>
+          <div class="card kpi" style="--kpi-c:var(--indigo)"><div class="kpi-lbl">Field Associates</div><div class="kpi-val" id="uFA">0</div></div>
         </div>
         <div class="card">
           <div class="toolbar" style="justify-content:space-between">
-            <input class="input" id="userSearch" placeholder="Search name, email, ward…" oninput="renderUsers()" style="min-width:220px" />
+            <input class="input" id="userSearch" placeholder="Search name, email, phone, ward…" oninput="renderUsers()" style="min-width:220px" />
             <button class="btn pri" onclick="openModal('userModal')">+ Add Employee</button>
           </div>
           <div class="tw" id="userTable"></div>
         </div>
       </section>
 
-      <!-- 6. NEW SURVEY ENTRY (UNIVERSAL 10 MCQ + 7 OPEN-ENDED) -->
+      <!-- ── NEW SURVEY ENTRY (BOTH) ── -->
       <section class="page" id="pg-entry">
         <div class="card">
           <h3 style="margin-bottom:4px">Universal Field Survey Form</h3>
-          <p style="font-size:.82rem;color:var(--muted);margin-bottom:14px">Election Type aur State select karte hi representative questions aur regional party list automatically update ho jayegi.</p>
-
+          <p style="font-size:.82rem;color:var(--muted);margin-bottom:14px">Election Type aur State ke hisaab se questions aur regional party list auto-update hoti hai.</p>
           <form id="surveyForm">
             <div class="sec-div">Basic Info & Location</div>
             <div class="form-grid">
@@ -267,29 +374,22 @@
               <div class="fg"><label>Field Associate</label><select name="associate" id="entryAssoc"></select></div>
               <div class="fg"><label>Respondent Name</label><input name="respondent" required placeholder="Voter name" /></div>
               <div class="fg"><label>Phone Number</label><input name="phone" required placeholder="10-digit mobile" /></div>
-              <div class="fg">
-                <label>State (Updates Q6 Parties)</label>
-                <select name="state" id="entryState" onchange="updatePartyDropdown()" required></select>
-              </div>
-              <div class="fg"><label>Lok Sabha</label><input name="lokSabha" placeholder="Constituency" /></div>
-              <div class="fg"><label>Assembly (Vidhan Sabha)</label><input name="assembly" placeholder="Assembly name" /></div>
-              <div class="fg"><label>District</label><input name="district" placeholder="District" /></div>
-              <div class="fg"><label>Block / ULB</label><input name="block" placeholder="Block / Municipality" /></div>
+              <div class="fg"><label>State (Auto-Loads Parties)</label><select name="state" id="entryState" onchange="updatePartyDropdown()"></select></div>
+              <div class="fg"><label>Lok Sabha</label><input name="lokSabha" placeholder="Constituency" value="Jagatsinghpur" /></div>
+              <div class="fg"><label>Assembly</label><input name="assembly" placeholder="Vidhan Sabha" value="Jagatsinghpur" /></div>
+              <div class="fg"><label>District</label><input name="district" value="Jagatsinghpur" /></div>
+              <div class="fg"><label>Block / ULB</label><input name="block" value="Jagatsinghpur" /></div>
               <div class="fg"><label>Panchayat / Municipality</label><input name="panchayat" placeholder="Optional" /></div>
               <div class="fg"><label>Village / Ward No</label><input name="ward" required placeholder="e.g. Ward 11" /></div>
               <div class="fg"><label>Booth No</label><input name="booth" placeholder="e.g. 13" /></div>
               <div class="fg"><label>Religion / Caste</label><input name="religion" placeholder="e.g. Hindu/OBC" /></div>
-              <div class="fg"><label>Entry Status</label><select name="status"><option>Submitted</option><option>Draft</option></select></div>
             </div>
 
             <div class="sec-div">Section A: Survey Questions (1–10)</div>
             <div class="form-grid">
-              <div class="fg">
-                <label>1. Are you satisfied with local development? (क्या आप स्थानीय विकास कार्य से संतुष्ट हैं?)</label>
-                <select name="q1_dev"><option>Yes</option><option>No</option><option>Neutral</option></select>
-              </div>
+              <div class="fg"><label>1. Satisfied with local development?</label><select name="q1_dev"><option>Yes</option><option>No</option><option>Neutral</option></select></div>
               <div class="fg full">
-                <label>2. What is the biggest local issue? (आपके क्षेत्र की सबसे बड़ी स्थानीय समस्या क्या है?)</label>
+                <label>2. Biggest local issue?</label>
                 <div class="chk-row" id="issueChecks">
                   <label class="chk-pill"><input type="checkbox" value="Road" /> Road</label>
                   <label class="chk-pill"><input type="checkbox" value="Drainage" /> Drainage</label>
@@ -303,52 +403,18 @@
                 </div>
                 <input class="input" id="issueOther" placeholder="Other issue (type if not listed)…" style="margin-top:6px" />
               </div>
+              <div class="fg"><label id="lblQ3">3. Satisfied with current Councillor?</label><select name="q3_repSat"><option>Yes</option><option>No</option><option>Neutral</option><option>Other</option></select></div>
+              <div class="fg"><label id="lblQ4">4. Accessibility of current Councillor?</label><select name="q4_repAccess"><option>Very Active & Accessible</option><option>Occasionally Visible</option><option>Rarely Available</option><option>Never</option></select></div>
+              <div class="fg"><label>5. Govt schemes reaching people?</label><select name="q5_schemes"><option>Yes</option><option>No</option><option>Partially</option></select></div>
               <div class="fg">
-                <label id="lblQ3">3. Are you satisfied with your current Councillor?</label>
-                <select name="q3_repSat"><option>Yes</option><option>No</option><option>Neutral</option><option>Other</option></select>
-              </div>
-              <div class="fg">
-                <label id="lblQ4">4. How accessible and active is your current Councillor in your area?</label>
-                <select name="q4_repAccess">
-                  <option>Very Active & Accessible</option>
-                  <option>Occasionally Visible</option>
-                  <option>Rarely Available</option>
-                  <option>Never</option>
-                  <option>Other</option>
-                </select>
-              </div>
-              <div class="fg">
-                <label>5. Are government schemes reaching people properly? (क्या सरकारी योजनाएँ पहुँच रही हैं?)</label>
-                <select name="q5_schemes"><option>Yes</option><option>No</option><option>Partially</option></select>
-              </div>
-              <div class="fg">
-                <label>6. Which party is most active locally? (State-wise Dynamic + Manual Type)</label>
-                <select id="q6Select" onchange="toggleCustomParty()">
-                  <!-- Populated dynamically by State -->
-                </select>
+                <label>6. Most active party locally? (State Dynamic + Type)</label>
+                <select id="q6Select" onchange="toggleCustomParty()"></select>
                 <input class="input" id="q6Custom" placeholder="Type local / unregistered party name…" style="display:none;margin-top:6px" />
               </div>
-              <div class="fg">
-                <label>7. Is the opposition active in your area? (क्या विपक्ष सक्रिय है?)</label>
-                <select name="q7_opp"><option>Yes</option><option>No</option><option>Somewhat</option></select>
-              </div>
-              <div class="fg">
-                <label>8. Are local party workers accessible? (क्या पार्टी कार्यकर्ता उपलब्ध हैं?)</label>
-                <select name="q8_workers"><option>Yes</option><option>No</option><option>Other</option></select>
-              </div>
-              <div class="fg">
-                <label>9. Is a new political party or fresh leadership needed?</label>
-                <select name="q9_newParty"><option>Yes</option><option>No</option><option>Maybe</option></select>
-              </div>
-              <div class="fg">
-                <label id="lblQ10">10. Overall satisfaction with current Councillor's work?</label>
-                <select name="q10_overall">
-                  <option>(A) Very Satisfied</option>
-                  <option selected>(B) Satisfied</option>
-                  <option>(C) Neutral</option>
-                  <option>(D) Dissatisfied</option>
-                </select>
-              </div>
+              <div class="fg"><label>7. Is opposition active?</label><select name="q7_opp"><option>Yes</option><option>No</option><option>Somewhat</option></select></div>
+              <div class="fg"><label>8. Are party workers accessible?</label><select name="q8_workers"><option>Yes</option><option>No</option><option>Other</option></select></div>
+              <div class="fg"><label>9. New political party needed?</label><select name="q9_newParty"><option>Yes</option><option>No</option><option>Maybe</option></select></div>
+              <div class="fg"><label id="lblQ10">10. Overall satisfaction with current Councillor?</label><select name="q10_overall"><option>(A) Very Satisfied</option><option selected>(B) Satisfied</option><option>(C) Neutral</option><option>(D) Dissatisfied</option></select></div>
             </div>
 
             <div class="sec-div">Section B: Open-Ended Feedback (1–7)</div>
@@ -356,230 +422,482 @@
               <div class="fg"><label>1. Biggest local problem</label><textarea name="o1_problem" rows="2"></textarea></div>
               <div class="fg"><label>2. Expected development</label><textarea name="o2_expect" rows="2"></textarea></div>
               <div class="fg"><label>3. Weaknesses of existing parties</label><textarea name="o3_weakness" rows="2"></textarea></div>
-              <div class="fg"><label>4. Public service needing immediate improvement</label><textarea name="o4_service" rows="2"></textarea></div>
+              <div class="fg"><label>4. Service needing immediate improvement</label><textarea name="o4_service" rows="2"></textarea></div>
               <div class="fg"><label>5. What should a new party focus on?</label><textarea name="o5_focus" rows="2"></textarea></div>
               <div class="fg"><label>6. Main suggestion for development</label><textarea name="o6_suggestion" rows="2"></textarea></div>
-              <div class="fg full"><label>7. Additional feedback</label><textarea name="o7_feedback" rows="2" placeholder="Optional…"></textarea></div>
+              <div class="fg full"><label>7. Additional feedback</label><textarea name="o7_feedback" rows="2"></textarea></div>
             </div>
 
-            <button type="submit" class="btn pri" style="margin-top:18px;padding:12px 24px">💾 Save Survey Profile</button>
+            <button type="submit" class="btn pri" style="margin-top:18px;padding:12px 24px">💾 Submit Survey</button>
           </form>
         </div>
       </section>
 
     </div>
   </div>
+</div>
 
-  <!-- ADD EMPLOYEE MODAL -->
-  <div class="modal-ov" id="userModal">
-    <div class="modal">
-      <h3 style="margin-bottom:14px">Add New Employee / Staff</h3>
-      <form id="userForm">
-        <div class="form-grid">
-          <div class="fg"><label>Full Name</label><input name="name" required /></div>
-          <div class="fg"><label>Email</label><input name="email" type="email" required /></div>
-          <div class="fg"><label>Phone</label><input name="phone" required /></div>
-          <div class="fg"><label>Role</label><select name="role"><option>Field Associate</option><option>Team Lead</option><option>MIS Executive</option><option>Admin</option></select></div>
-          <div class="fg"><label>Zone / Unit</label><input name="zone" required placeholder="e.g. Field Team / Head Office" /></div>
-          <div class="fg"><label>Assigned Ward(s)</label><input name="ward" placeholder="e.g. Ward 11" /></div>
-        </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
-          <button type="button" class="btn" onclick="closeModal('userModal')">Cancel</button>
-          <button type="submit" class="btn pri">Add Employee</button>
-        </div>
-      </form>
-    </div>
+<!-- ADD EMPLOYEE MODAL -->
+<div class="modal-ov" id="userModal">
+  <div class="modal">
+    <h3 style="margin-bottom:14px">Add New Employee (Auto-Updates Everywhere)</h3>
+    <form id="userForm">
+      <div class="form-grid">
+        <div class="fg"><label>Full Name</label><input name="name" required /></div>
+        <div class="fg"><label>Email</label><input name="email" type="email" required /></div>
+        <div class="fg"><label>Phone</label><input name="phone" required /></div>
+        <div class="fg"><label>Login PIN / Password</label><input name="pin" required value="1234" /></div>
+        <div class="fg"><label>Role</label><select name="role"><option>Field Associate</option><option>Team Lead</option><option>MIS Executive</option><option>Admin</option></select></div>
+        <div class="fg"><label>Zone / Unit</label><input name="zone" required value="Field Team" /></div>
+        <div class="fg full"><label>Assigned Ward(s) / Area</label><input name="ward" required placeholder="e.g. Ward 14" /></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+        <button type="button" class="btn" onclick="closeModal('userModal')">Cancel</button>
+        <button type="submit" class="btn pri">Add & Assign Employee</button>
+      </div>
+    </form>
   </div>
+</div>
 
-  <!-- ADD PLACE MODAL -->
-  <div class="modal-ov" id="placeModal">
-    <div class="modal">
-      <h3 style="margin-bottom:14px">Add Election Location</h3>
-      <form id="placeForm">
-        <div class="form-grid">
-          <div class="fg"><label>State</label><input name="state" required placeholder="e.g. Bihar / Odisha / Punjab" /></div>
-          <div class="fg"><label>Lok Sabha</label><input name="lokSabha" /></div>
-          <div class="fg"><label>Assembly</label><input name="assembly" /></div>
-          <div class="fg"><label>District</label><input name="district" required /></div>
-          <div class="fg"><label>Block / ULB</label><input name="block" /></div>
-          <div class="fg"><label>Panchayat / Municipality</label><input name="panchayat" /></div>
-          <div class="fg"><label>Village / Ward</label><input name="ward" required /></div>
-          <div class="fg"><label>Booth No</label><input name="booth" /></div>
-        </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
-          <button type="button" class="btn" onclick="closeModal('placeModal')">Cancel</button>
-          <button type="submit" class="btn pri">Save Location</button>
-        </div>
-      </form>
-    </div>
+<!-- ADD PLACE MODAL -->
+<div class="modal-ov" id="placeModal">
+  <div class="modal">
+    <h3 style="margin-bottom:14px">Add Election Location</h3>
+    <form id="placeForm">
+      <div class="form-grid">
+        <div class="fg"><label>State</label><input name="state" required /></div>
+        <div class="fg"><label>Lok Sabha</label><input name="lokSabha" /></div>
+        <div class="fg"><label>Assembly</label><input name="assembly" /></div>
+        <div class="fg"><label>District</label><input name="district" required /></div>
+        <div class="fg"><label>Block / ULB</label><input name="block" /></div>
+        <div class="fg"><label>Panchayat / Municipality</label><input name="panchayat" /></div>
+        <div class="fg"><label>Village / Ward</label><input name="ward" required /></div>
+        <div class="fg"><label>Booth No</label><input name="booth" /></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+        <button type="button" class="btn" onclick="closeModal('placeModal')">Cancel</button>
+        <button type="submit" class="btn pri">Save Location</button>
+      </div>
+    </form>
   </div>
+</div>
 
-  <div class="toast" id="toast"></div>
+<div class="toast" id="toast"></div>
 
 <script>
+  // ── BACKEND CONFIG ──
   const API_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL';
   const USE_BACKEND = false;
 
-  // ── STATE-WISE NATIONAL + REGIONAL PARTIES MAP ──
-  const NATIONAL_PARTIES = ['BJP', 'INC', 'AAP', 'BSP', 'CPI(M)', 'NPP'];
+  // ── THEME (DARK MODE PRIMARY) ──
+  const root = document.documentElement;
+  function setTheme(t){ root.setAttribute('data-theme', t); localStorage.setItem('pp_v2_theme', t); document.getElementById('themeBtn').textContent = t==='dark'?'☀️ Light':'🌙 Dark'; }
+  setTheme(localStorage.getItem('pp_v2_theme') || 'dark');
+  function toggleTheme(){ setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'); }
+
+  // ── STATE-WISE PARTIES ──
+  const NAT_PARTIES = ['BJP','INC','AAP','BSP','CPI(M)','NPP'];
   const STATE_PARTIES = {
-    'Odisha': ['BJD', 'OJC'],
-    'Bihar': ['RJD', 'JD(U)', 'LJP(RV)', 'HAM', 'VIP', 'Jan Suraaj', 'Jan Adhikar Party (JAP)', 'AIMIM'],
-    'Punjab': ['SAD', 'SAD(A)', 'Lok Insaaf Party'],
-    'Uttar Pradesh': ['SP', 'RLD', 'SBSP', 'Apna Dal(S)', 'Nishad Party', 'Azad Samaj Party'],
-    'West Bengal': ['AITC (TMC)', 'ISF', 'AIFB'],
-    'Maharashtra': ['NCP', 'NCP(SP)', 'Shiv Sena', 'Shiv Sena(UBT)', 'MNS', 'VBA'],
-    'Delhi': ['NCP'],
-    'Jharkhand': ['JMM', 'AJSU', 'RJD', 'JD(U)'],
-    'Madhya Pradesh': ['SP', 'GGP'],
-    'Rajasthan': ['RLP', 'BAP'],
-    'Gujarat': ['NCP'],
-    'Tamil Nadu': ['DMK', 'AIADMK', 'TVK', 'PMK', 'VCK', 'MDMK'],
-    'Kerala': ['CPI', 'IUML', 'KC(M)', 'RSP'],
-    'Telangana': ['BRS', 'AIMIM', 'TDP'],
-    'Andhra Pradesh': ['TDP', 'YSRCP', 'JSP'],
-    'Karnataka': ['JD(S)'],
-    'Assam': ['AGP', 'AIUDF', 'UPPL', 'BPF'],
-    'Haryana': ['INLD', 'JJP'],
-    'Other State': []
+    'Odisha': ['BJD','OJC'], 'Bihar': ['RJD','JD(U)','LJP(RV)','HAM','VIP','Jan Suraaj','Jan Adhikar Party (JAP)','AIMIM'],
+    'Punjab': ['SAD','SAD(A)'], 'Uttar Pradesh': ['SP','RLD','SBSP','Apna Dal(S)'],
+    'West Bengal': ['AITC (TMC)','ISF'], 'Maharashtra': ['NCP','Shiv Sena','Shiv Sena(UBT)','MNS'],
+    'Jharkhand': ['JMM','AJSU'], 'Delhi': [], 'Other State': []
   };
-
-  // Populate State dropdown
   const stateSel = document.getElementById('entryState');
-  stateSel.innerHTML = Object.keys(STATE_PARTIES).map(st => `<option ${st==='Odisha'?'selected':''}>${st}</option>`).join('');
-
-  function updatePartyDropdown() {
-    const st = stateSel.value;
-    const list = [...new Set([...(STATE_PARTIES[st] || []), ...NATIONAL_PARTIES])];
-    const q6 = document.getElementById('q6Select');
-    q6.innerHTML = list.map(p => `<option value="${p}">${p}</option>`).join('') +
-      `<option value="__CUSTOM__">Other / Unregistered Party (Type manually)…</option>`;
+  stateSel.innerHTML = Object.keys(STATE_PARTIES).map(s=>`<option ${s==='Odisha'?'selected':''}>${s}</option>`).join('');
+  function updatePartyDropdown(){
+    const list=[...new Set([...(STATE_PARTIES[stateSel.value]||[]),...NAT_PARTIES])];
+    document.getElementById('q6Select').innerHTML=list.map(p=>`<option value="${p}">${p}</option>`).join('')+'<option value="__CUSTOM__">Other / Unregistered Party (Type manually)…</option>';
     toggleCustomParty();
   }
-
-  function toggleCustomParty() {
-    const isCustom = document.getElementById('q6Select').value === '__CUSTOM__';
-    const inp = document.getElementById('q6Custom');
-    inp.style.display = isCustom ? 'block' : 'none';
-    inp.required = isCustom;
+  function toggleCustomParty(){
+    const c=document.getElementById('q6Select').value==='__CUSTOM__';
+    const inp=document.getElementById('q6Custom'); inp.style.display=c?'block':'none'; inp.required=c;
+  }
+  function updateRepLabels(){
+    const et=document.getElementById('electionType').value;
+    const rep=et.includes('MP')?'MP':et.includes('MLA')?'MLA':et.includes('Sarpanch')?'Sarpanch':'Councillor';
+    document.getElementById('lblQ3').textContent=`3. Satisfied with current ${rep}?`;
+    document.getElementById('lblQ4').textContent=`4. How accessible and active is your current ${rep}?`;
+    document.getElementById('lblQ10').textContent=`10. Overall satisfaction with current ${rep}?`;
   }
 
-  // Dynamic Representative labels for Q3, Q4, Q10
-  function updateRepLabels() {
-    const et = document.getElementById('electionType').value;
-    const rep = et.includes('MP') ? 'MP' : et.includes('MLA') ? 'MLA' : et.includes('Sarpanch') ? 'Sarpanch / Mukhiya' : 'Councillor';
-    document.getElementById('lblQ3').textContent = `3. Are you satisfied with the work of your current ${rep}?`;
-    document.getElementById('lblQ4').textContent = `4. How accessible and active is your current ${rep} in your area?`;
-    document.getElementById('lblQ10').textContent = `10. Overall satisfaction with current ${rep}'s work and initiatives?`;
-  }
-
-  // Theme (Dark Mode Primary)
-  const root = document.documentElement;
-  function setTheme(t){ root.setAttribute('data-theme', t); localStorage.setItem('pp_ent_theme', t); document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark'; }
-  setTheme(localStorage.getItem('pp_ent_theme') || 'dark');
-  function toggleTheme(){ setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }
-
-  const todayISO = new Date().toISOString().slice(0, 10);
+  // ── INITIAL STATE (Persisted in localStorage in Demo Mode) ──
+  const todayISO = new Date().toISOString().slice(0,10);
   document.getElementById('globalDate').value = todayISO;
+  document.getElementById('repDate').value = todayISO;
   document.getElementById('entryDate').value = todayISO;
 
-  let employees = [
-    { id:'EMP-1', name:'Md Yaseen Arafat', email:'yaseen@prajapulse.in', phone:'9861000001', role:'Team Lead', zone:'Head Office', ward:'All Wards', status:'Active' },
-    { id:'EMP-2', name:'Mohd Haris', email:'haris@prajapulse.in', phone:'9861000002', role:'MIS Executive', zone:'Head Office', ward:'-', status:'Active' },
-    { id:'EMP-3', name:'Hanzala', email:'hanzala@prajapulse.in', phone:'9861000003', role:'Field Associate', zone:'Field Team', ward:'Ward 15', status:'Active' },
-    { id:'EMP-4', name:'Atul Singh', email:'atul@prajapulse.in', phone:'9693314316', role:'Field Associate', zone:'Field Team', ward:'Ward 11', status:'Active' },
-    { id:'EMP-5', name:'Suhail', email:'suhail@prajapulse.in', phone:'9922323851', role:'Field Associate', zone:'Field Team', ward:'Ward 02', status:'Active' }
+  let employees = JSON.parse(localStorage.getItem('pp_emps')) || [
+    { id:'EMP-1', name:'Md Yaseen Arafat', email:'admin@prajapulse.in', phone:'9861000001', pin:'1234', role:'Admin', zone:'Head Office', ward:'All Wards', status:'Active' },
+    { id:'EMP-2', name:'Mohd Haris', email:'haris@prajapulse.in', phone:'9861000002', pin:'1234', role:'MIS Executive', zone:'Head Office', ward:'-', status:'Active' },
+    { id:'EMP-3', name:'Atul Singh', email:'atul@prajapulse.in', phone:'9693314316', pin:'1111', role:'Field Associate', zone:'Field Team', ward:'Ward 11', status:'Active' },
+    { id:'EMP-4', name:'Hanzala', email:'hanzala@prajapulse.in', phone:'9861000003', pin:'2222', role:'Field Associate', zone:'Field Team', ward:'Ward 15', status:'Active' },
+    { id:'EMP-5', name:'Suhail', email:'suhail@prajapulse.in', phone:'9922323851', pin:'3333', role:'Field Associate', zone:'Field Team', ward:'Ward 02', status:'Active' }
   ];
-
-  let places = [
-    { id:'PL-1', state:'Odisha', lokSabha:'Jagatsinghpur', assembly:'Jagatsinghpur-104', district:'Jagatsinghpur', block:'Jagatsinghpur', panchayat:'Municipality', ward:'Ward 09', booth:'13' },
-    { id:'PL-2', state:'Bihar', lokSabha:'Patna Sahib', assembly:'Bankipur', district:'Patna', block:'Patna Sadar', panchayat:'PMC', ward:'Ward 22', booth:'04' },
-    { id:'PL-3', state:'Punjab', lokSabha:'Ludhiana', assembly:'Ludhiana West', district:'Ludhiana', block:'Ludhiana-1', panchayat:'MC Ludhiana', ward:'Ward 14', booth:'08' }
+  let places = JSON.parse(localStorage.getItem('pp_places')) || [
+    { id:'PL-1', state:'Odisha', lokSabha:'Jagatsinghpur', assembly:'Jagatsinghpur-104', district:'Jagatsinghpur', block:'Jagatsinghpur', panchayat:'Municipality', ward:'Ward 11', booth:'13' },
+    { id:'PL-2', state:'Bihar', lokSabha:'Patna Sahib', assembly:'Bankipur', district:'Patna', block:'Patna Sadar', panchayat:'PMC', ward:'Ward 22', booth:'04' }
   ];
-
-  let surveys = [
-    { id:'SP-101', date:todayISO, electionType:'Municipal (Councillor)', associate:'Atul Singh', respondent:'Sameer Dash', phone:'9861166418', state:'Odisha', district:'Jagatsinghpur', ward:'Ward 09', booth:'13', issue:'Road, Drainage', party:'BJP', overall:'(B) Satisfied', status:'Submitted' },
-    { id:'SP-102', date:todayISO, electionType:'Municipal (Councillor)', associate:'Hanzala', respondent:'Jaganntha Das', phone:'8908407241', state:'Odisha', district:'Jagatsinghpur', ward:'Ward 13', booth:'19', issue:'Drainage', party:'BJD', overall:'(D) Dissatisfied', status:'Submitted' },
-    { id:'SP-103', date:todayISO, electionType:'Assembly (MLA)', associate:'Suhail', respondent:'Amit Kumar', phone:'9937179067', state:'Bihar', district:'Patna', ward:'Ward 22', booth:'04', issue:'Road, Electricity', party:'Jan Adhikar Party (JAP)', overall:'(C) Neutral', status:'Draft' }
+  let surveys = JSON.parse(localStorage.getItem('pp_surveys')) || [
+    { id:'SP-101', date:todayISO, electionType:'Municipal (Councillor)', associate:'Atul Singh', respondent:'Sameer Dash', phone:'9861166418', state:'Odisha', lokSabha:'Jagatsinghpur', assembly:'Jagatsinghpur', district:'Jagatsinghpur', ward:'Ward 11', booth:'13', issue:'Road, Drainage', party:'BJP', overall:'(B) Satisfied', status:'Submitted' },
+    { id:'SP-102', date:todayISO, electionType:'Municipal (Councillor)', associate:'Hanzala', respondent:'Jaganntha Das', phone:'8908407241', state:'Odisha', lokSabha:'Jagatsinghpur', assembly:'Jagatsinghpur', district:'Jagatsinghpur', ward:'Ward 15', booth:'19', issue:'Drainage', party:'BJD', overall:'(D) Dissatisfied', status:'Submitted' },
+    { id:'SP-103', date:todayISO, electionType:'Municipal (Councillor)', associate:'Hanzala', respondent:'Narayan Nayak', phone:'9937179067', state:'Odisha', lokSabha:'Jagatsinghpur', assembly:'Jagatsinghpur', district:'Jagatsinghpur', ward:'Ward 15', booth:'20', issue:'Sewage, Road', party:'BJP', overall:'(A) Very Satisfied', status:'Submitted' }
   ];
-
-  let attendanceLog = {};
-  attendanceLog[todayISO] = {
-    'EMP-1': { status:'Present', remarks:'-', timeIST:'09:15 AM' },
-    'EMP-2': { status:'Present', remarks:'-', timeIST:'09:20 AM' },
-    'EMP-3': { status:'Present', remarks:'On site', timeIST:'09:32 AM' },
-    'EMP-4': { status:'Present', remarks:'On site', timeIST:'09:10 AM' },
-    'EMP-5': { status:'Leave', remarks:'Sick Leave', timeIST:'-' }
+  let attendanceLog = JSON.parse(localStorage.getItem('pp_att')) || {
+    [todayISO]: {
+      'EMP-1': { status:'Present', remarks:'Head Office', timeIST:'09:15 AM', lat:'20.2961', lng:'85.8245', mapUrl:'https://www.google.com/maps?q=20.2961,85.8245' },
+      'EMP-5': { status:'Leave', remarks:'Sick Leave', timeIST:'—', lat:'', lng:'', mapUrl:'' }
+    }
   };
+  function persist(){
+    localStorage.setItem('pp_emps', JSON.stringify(employees));
+    localStorage.setItem('pp_places', JSON.stringify(places));
+    localStorage.setItem('pp_surveys', JSON.stringify(surveys));
+    localStorage.setItem('pp_att', JSON.stringify(attendanceLog));
+  }
 
-  let dashTab = 'all', pChart, iChart;
-  function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2600); }
+  let currentUser = null;
+  let cWard, cFA, cParty, cIssue;
+
+  function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2800); }
   function openModal(id){ document.getElementById(id).classList.add('open'); }
   function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 
-  function go(id, el){
-    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-    document.getElementById('pg-'+id).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-    if(el) el.classList.add('active');
-    const titles = { dash:'Field Survey Dashboard', report:'Reporting & Analytics', places:'Places & Election Hierarchy', attendance:'Team Attendance', users:'Users & Staff Management', entry:'New Survey Entry' };
-    document.getElementById('pageTitle').textContent = titles[id];
-    if(id==='report') renderCharts();
+  // ── AUTHENTICATION (ROLE-BASED) ──
+  document.getElementById('loginForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const id=document.getElementById('loginId').value.trim().toLowerCase();
+    const pin=document.getElementById('loginPin').value.trim();
+    const user=employees.find(u=>(u.email.toLowerCase()===id || String(u.phone)===id) && String(u.pin)===pin);
+    if(!user){ alert('❌ Invalid Email/Phone or PIN!'); return; }
+    if(user.status==='Blocked'){ alert('🚫 Your account is blocked by Admin.'); return; }
+    currentUser = user;
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('appShell').style.display='flex';
+    setupRoleUI();
+    renderAll();
+  });
+
+  function logout(){
+    currentUser=null;
+    document.getElementById('appShell').style.display='none';
+    document.getElementById('loginScreen').style.display='flex';
+    document.getElementById('loginPin').value='';
   }
 
-  function onDateChange(){ document.getElementById('entryDate').value = document.getElementById('globalDate').value; renderAttendance(); }
-  function setDashTab(t, el){ dashTab=t; document.querySelectorAll('#pg-dash .tab').forEach(b=>b.classList.remove('active')); el.classList.add('active'); renderDashTable(); }
+  function isAdmin(){ return currentUser && (currentUser.role==='Admin' || currentUser.role==='Team Lead'); }
 
+  function setupRoleUI(){
+    const adm = isAdmin();
+    document.getElementById('uAvatar').textContent = currentUser.name[0].toUpperCase();
+    document.getElementById('uNameChip').textContent = currentUser.name;
+    document.getElementById('uRoleChip').textContent = currentUser.role;
+    document.getElementById('roleBanner').textContent = adm ? 'Admin Management' : 'Field Associate';
+
+    document.querySelectorAll('.admin-only').forEach(el => el.style.display = adm ? 'flex' : 'none');
+    document.getElementById('adminAttPanel').style.display = adm ? 'block' : 'none';
+    document.getElementById('staffAttCard').style.display = adm ? 'none' : 'block';
+
+    // Default landing page by role
+    go(adm ? 'dash' : 'attendance');
+  }
+
+  function go(pg, el){
+    if(!isAdmin() && !['attendance','entry'].includes(pg)) return;
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('pg-'+pg).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.pg===pg));
+    const titles={dash:'Field Operations Dashboard',report:'Reporting & Multi-Format Export',places:'Places & Hierarchy',attendance:'GPS Attendance Tracking',users:'Users & Staff Management',entry:'New Survey Entry'};
+    document.getElementById('pageTitle').textContent=titles[pg];
+    if(pg==='dash') renderDashCharts();
+    if(pg==='report') renderReporting();
+    if(pg==='attendance') renderAttendance();
+  }
+
+  function onDateChange(){
+    const dt=document.getElementById('globalDate').value;
+    document.getElementById('entryDate').value=dt;
+    document.getElementById('repDate').value=dt;
+    renderAll();
+  }
+
+  // ── RENDER ALL ──
   function renderAll(){
-    document.getElementById('navTotal').textContent = surveys.length;
-    document.getElementById('dTotal').textContent = surveys.length;
-    document.getElementById('dSub').textContent = surveys.filter(s=>s.status==='Submitted').length;
-    document.getElementById('dDraft').textContent = surveys.filter(s=>s.status==='Draft').length;
-    document.getElementById('dStaff').textContent = employees.filter(e=>e.status==='Active').length;
-    document.getElementById('entryAssoc').innerHTML = employees.filter(e=>e.status==='Active').map(e=>`<option>${e.name}</option>`).join('');
-    renderDashTable(); renderPlaces(); renderAttendance(); renderUsers(); renderCharts();
+    if(!currentUser) return;
+    const dt=document.getElementById('globalDate').value;
+    const dateSurveys=surveys.filter(s=>s.date===dt);
+    const satCnt=surveys.filter(s=>/Satisfied/i.test(s.overall)&&!/Dissatisfied/i.test(s.overall)).length;
+
+    document.getElementById('navTotal').textContent=surveys.length;
+    document.getElementById('dDateCnt').textContent=dateSurveys.length;
+    document.getElementById('dDateSub').textContent=dt;
+    document.getElementById('dStaff').textContent=employees.filter(e=>e.status==='Active').length;
+    document.getElementById('dTotal').textContent=surveys.length;
+    document.getElementById('dSat').textContent=surveys.length?Math.round((satCnt/surveys.length)*100)+'%':'0%';
+
+    // Associate dropdown: locked to self for Field Staff, all active for Admin
+    const assocSel=document.getElementById('entryAssoc');
+    if(isAdmin()){
+      assocSel.innerHTML=employees.filter(e=>e.status==='Active').map(e=>`<option>${e.name}</option>`).join('');
+      assocSel.disabled=false;
+    } else {
+      assocSel.innerHTML=`<option>${currentUser.name}</option>`;
+      assocSel.disabled=true;
+    }
+
+    renderDashTable();
+    renderDashCharts();
+    renderPlaces();
+    renderAttendance();
+    renderUsers();
+    renderReporting();
+  }
+
+  // ── DASHBOARD CHARTS (Ward/Assembly by Date + Associate Performance) ──
+  function renderDashCharts(){
+    if(!isAdmin()) return;
+    const dt=document.getElementById('globalDate').value;
+    const grp=document.getElementById('dashGroupBy').value;
+
+    const grpMap={};
+    surveys.filter(s=>s.date===dt).forEach(s=>{
+      const k=(s[grp]||'Unassigned').trim();
+      grpMap[k]=(grpMap[k]||0)+1;
+    });
+    if(cWard) cWard.destroy();
+    cWard=new Chart(document.getElementById('wardDateChart'),{
+      type:'bar',
+      data:{ labels:Object.keys(grpMap).length?Object.keys(grpMap):['No Data'], datasets:[{ label:`Entries (${dt})`, data:Object.keys(grpMap).length?Object.values(grpMap):[0], backgroundColor:'#06b6d4', borderRadius:7 }] },
+      options:{ plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:'#94a3b8' } }, y:{ ticks:{ color:'#94a3b8', stepSize:1 }, grid:{ color:'rgba(148,163,184,.12)' } } } }
+    });
+
+    const fas=employees.filter(e=>e.role==='Field Associate'||e.role==='Team Lead');
+    const labels=fas.map(e=>e.name);
+    const selData=fas.map(e=>surveys.filter(s=>s.associate===e.name && s.date===dt).length);
+    const allData=fas.map(e=>surveys.filter(s=>s.associate===e.name).length);
+
+    if(cFA) cFA.destroy();
+    cFA=new Chart(document.getElementById('faPerfChart'),{
+      type:'bar',
+      data:{
+        labels,
+        datasets:[
+          { label:'Selected Date', data:selData, backgroundColor:'#06b6d4', borderRadius:6 },
+          { label:'All-Time Total', data:allData, backgroundColor:'#10b981', borderRadius:6 }
+        ]
+      },
+      options:{ plugins:{ legend:{ labels:{ color:'#94a3b8' } } }, scales:{ x:{ ticks:{ color:'#94a3b8' } }, y:{ ticks:{ color:'#94a3b8', stepSize:1 }, grid:{ color:'rgba(148,163,184,.12)' } } } }
+    });
   }
 
   function renderDashTable(){
     const q=(document.getElementById('dashSearch').value||'').toLowerCase();
-    const list=surveys.filter(s=>(dashTab==='all'||s.status===dashTab)&&(!q||JSON.stringify(s).toLowerCase().includes(q)));
+    const list=surveys.filter(s=>!q||JSON.stringify(s).toLowerCase().includes(q));
     document.getElementById('dashTable').innerHTML=`<table>
-      <tr><th>Date / Type</th><th>Location</th><th>Associate</th><th>Respondent</th><th>Issue</th><th>Active Party</th><th>Status</th></tr>
+      <tr><th>Date</th><th>Location</th><th>Associate</th><th>Respondent</th><th>Issue</th><th>Active Party</th><th>Satisfaction</th></tr>
       ${list.map(s=>`<tr>
-        <td><strong>${s.date}</strong><div style="font-size:.72rem;color:var(--muted)">${s.electionType||''}</div></td>
-        <td>${s.state} · ${s.district||''}<div style="font-size:.72rem;color:var(--muted)">${s.ward} / B-${s.booth||'-'}</div></td>
+        <td><strong>${s.date}</strong></td>
+        <td>${s.state} · ${s.assembly||s.district||''}<div style="font-size:.72rem;color:var(--muted)">${s.ward} / B-${s.booth||'-'}</div></td>
         <td>${s.associate}</td>
         <td>${s.respondent}<div style="font-size:.72rem;color:var(--muted)">${s.phone}</div></td>
         <td>${s.issue}</td>
-        <td><span class="badge b-blue">${s.party}</span></td>
-        <td><span class="badge ${s.status==='Submitted'?'b-green':'b-amber'}">${s.status}</span></td>
+        <td><span class="badge b-cyan">${s.party}</span></td>
+        <td><span class="badge ${/Dissatisfied/i.test(s.overall)?'b-red':'b-green'}">${s.overall}</span></td>
       </tr>`).join('')}
     </table>`;
   }
 
-  function renderCharts(){
+  // ── GPS ATTENDANCE (MANDATORY GPS + ONE USER ONE ATTENDANCE) ──
+  function renderAttendance(){
+    const dt=document.getElementById('globalDate').value;
+    if(!attendanceLog[dt]) attendanceLog[dt]={};
+    const day=attendanceLog[dt];
+
+    // Field Staff Self Card
+    if(!isAdmin()){
+      const myRec=day[currentUser.id];
+      const btn=document.getElementById('btnMarkGPS');
+      const box=document.getElementById('gpsStatusBox');
+      const map=document.getElementById('gpsMapPreview');
+      if(myRec && myRec.status!=='Not marked'){
+        btn.disabled=true;
+        btn.textContent=`✅ Attendance Locked (${myRec.status})`;
+        box.innerHTML=`Marked at <strong>${myRec.timeIST}</strong> | Location: <strong>${myRec.lat}, ${myRec.lng}</strong> ${myRec.mapUrl?`· <a href="${myRec.mapUrl}" target="_blank" style="color:var(--emerald)">Open Google Maps ↗</a>`:''}`;
+        if(myRec.lat && myRec.lng){
+          map.style.display='block';
+          map.src=`https://maps.google.com/maps?q=${myRec.lat},${myRec.lng}&z=15&output=embed`;
+        }
+      } else {
+        btn.disabled=false;
+        btn.textContent='📍 Capture GPS & Mark Present';
+        box.textContent='Location not captured yet for '+dt;
+        map.style.display='none';
+      }
+      return;
+    }
+
+    // Admin Attendance View
+    const zones=[...new Set(employees.map(e=>e.zone))];
+    const zf=document.getElementById('attZoneFilter'), curZ=zf.value;
+    zf.innerHTML='<option value="">All Zones</option>'+zones.map(z=>`<option ${z===curZ?'selected':''}>${z}</option>`).join('');
+    document.getElementById('attZoneCards').innerHTML=zones.map(z=>{
+      const stf=employees.filter(e=>e.zone===z);
+      const c=st=>stf.filter(e=>(day[e.id]?.status||'Not marked')===st).length;
+      return `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${z}</strong><span class="badge b-cyan">Total: ${stf.length}</span></div>
+        <div class="zone-mini">
+          <div><strong style="color:var(--emerald)">${c('Present')}</strong><span>Present</span></div>
+          <div><strong style="color:var(--rose)">${c('Absent')}</strong><span>Absent</span></div>
+          <div><strong style="color:var(--amber)">${c('Half Day')}</strong><span>Half Day</span></div>
+          <div><strong style="color:var(--indigo)">${c('Leave')}</strong><span>Leave</span></div>
+        </div></div>`;
+    }).join('');
+
+    const q=(document.getElementById('attSearch').value||'').toLowerCase();
+    const list=employees.filter(e=>(!curZ||e.zone===curZ)&&(!q||e.name.toLowerCase().includes(q)));
+    document.getElementById('attTable').innerHTML=`<table>
+      <tr><th>Staff</th><th>Role / Ward</th><th>Status</th><th>Leave / Notes</th><th>Time (IST)</th><th>GPS Location</th></tr>
+      ${list.map(e=>{
+        const r=day[e.id]||{status:'Not marked',remarks:'',timeIST:'—',mapUrl:''};
+        return `<tr>
+          <td><strong>${e.name}</strong><div style="font-size:.72rem;color:var(--muted)">${e.zone}</div></td>
+          <td>${e.role}<div style="font-size:.72rem;color:var(--muted)">${e.ward}</div></td>
+          <td><select style="width:auto" onchange="adminMarkAtt('${e.id}',this.value)">${['Not marked','Present','Absent','Leave','Half Day'].map(st=>`<option ${r.status===st?'selected':''}>${st}</option>`).join('')}</select></td>
+          <td><input class="input" style="padding:6px 9px;width:165px" value="${r.remarks||''}" placeholder="e.g. Sick Leave / Note" onchange="adminMarkNote('${e.id}',this.value)" /></td>
+          <td>${r.timeIST}</td>
+          <td>${r.mapUrl?`<a href="${r.mapUrl}" target="_blank" class="btn cyan" style="padding:4px 9px;font-size:.74rem;text-decoration:none">📍 Track Map</a>`:'<span style="color:var(--muted);font-size:.75rem">No GPS</span>'}</td>
+        </tr>`;
+      }).join('')}
+    </table>`;
+  }
+
+  function markSelfGPS(){
+    const dt=document.getElementById('globalDate').value;
+    if(attendanceLog[dt]?.[currentUser.id]){ toast('Attendance already marked today!'); return; }
+    if(!navigator.geolocation){ alert('GPS not supported on this device!'); return; }
+    const box=document.getElementById('gpsStatusBox');
+    box.textContent='🛰️ Capturing live GPS coordinates… Please allow location access.';
+    navigator.geolocation.getCurrentPosition(async pos=>{
+      const lat=pos.coords.latitude.toFixed(6), lng=pos.coords.longitude.toFixed(6);
+      const mapUrl=`https://www.google.com/maps?q=${lat},${lng}`;
+      const timeIST=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
+      if(!attendanceLog[dt]) attendanceLog[dt]={};
+      attendanceLog[dt][currentUser.id]={ status:'Present', remarks:'GPS Verified', timeIST, lat, lng, mapUrl };
+      persist();
+      if(USE_BACKEND){
+        await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'markSelfAttendance',date:dt,empId:currentUser.id,name:currentUser.name,role:currentUser.role,zone:currentUser.zone,ward:currentUser.ward,timeIST,lat,lng,mapUrl})});
+      }
+      renderAttendance();
+      toast('✅ GPS Attendance marked & locked for today!');
+    }, err=>{
+      box.textContent='❌ GPS Permission Denied! Attendance requires live location.';
+    }, { enableHighAccuracy:true, timeout:10000 });
+  }
+
+  function adminMarkAtt(empId,status){
+    const dt=document.getElementById('globalDate').value;
+    if(!attendanceLog[dt]) attendanceLog[dt]={};
+    const timeIST=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
+    attendanceLog[dt][empId]={...(attendanceLog[dt][empId]||{}),status,timeIST:status==='Not marked'?'—':timeIST};
+    persist(); renderAttendance();
+  }
+  function adminMarkNote(empId,remarks){
+    const dt=document.getElementById('globalDate').value;
+    if(!attendanceLog[dt][empId]) attendanceLog[dt][empId]={status:'Not marked',timeIST:'—'};
+    attendanceLog[dt][empId].remarks=remarks; persist();
+  }
+  async function saveAttendance(){
+    const dt=document.getElementById('globalDate').value;
+    const records=employees.map(e=>{const r=attendanceLog[dt][e.id]||{status:'Not marked',remarks:'',timeIST:'—'};return{date:dt,empId:e.id,name:e.name,role:e.role,zone:e.zone,ward:e.ward,status:r.status,timeIST:r.timeIST,lat:r.lat||'',lng:r.lng||'',mapUrl:r.mapUrl||'',remarks:r.remarks||''};});
+    if(USE_BACKEND) await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'saveAttendance',records})});
+    persist(); toast('✅ Attendance saved for '+dt);
+  }
+
+  // ── REPORTING & MULTI-FORMAT EXPORTS ──
+  function getFilteredReportData(){
+    const mode=document.getElementById('repDateMode').value;
+    const dt=document.getElementById('repDate').value;
+    return mode==='all'?surveys:surveys.filter(s=>s.date===dt);
+  }
+  function renderReporting(){
+    if(!isAdmin()) return;
+    const list=getFilteredReportData();
+    document.getElementById('repMatchCount').textContent=`${list.length} records matched`;
     const pCnt={}, iCnt={};
-    surveys.forEach(s=>{
+    list.forEach(s=>{
       pCnt[s.party]=(pCnt[s.party]||0)+1;
       (s.issue||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(i=>iCnt[i]=(iCnt[i]||0)+1);
     });
-    if(pChart) pChart.destroy();
-    pChart = new Chart(document.getElementById('partyChart'), {
-      type:'doughnut', data:{ labels:Object.keys(pCnt), datasets:[{ data:Object.values(pCnt), backgroundColor:['#f97316','#10b981','#3b82f6','#a855f7','#ef4444','#eab308'], borderWidth:0 }] },
+    if(cParty) cParty.destroy();
+    cParty=new Chart(document.getElementById('partyChart'),{
+      type:'doughnut', data:{ labels:Object.keys(pCnt), datasets:[{ data:Object.values(pCnt), backgroundColor:['#f97316','#10b981','#06b6d4','#6366f1','#f43f5e'], borderWidth:0 }] },
       options:{ plugins:{ legend:{ position:'bottom', labels:{ color:'#94a3b8' } } } }
     });
-    if(iChart) iChart.destroy();
-    iChart = new Chart(document.getElementById('issueChart'), {
-      type:'bar', data:{ labels:Object.keys(iCnt), datasets:[{ data:Object.values(iCnt), backgroundColor:'#10b981', borderRadius:6 }] },
+    if(cIssue) cIssue.destroy();
+    cIssue=new Chart(document.getElementById('issueChart'),{
+      type:'bar', data:{ labels:Object.keys(iCnt), datasets:[{ data:Object.values(iCnt), backgroundColor:'#6366f1', borderRadius:6 }] },
       options:{ plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:'#94a3b8' } }, y:{ ticks:{ color:'#94a3b8', stepSize:1 } } } }
     });
-    document.getElementById('reportTable').innerHTML=`<table>
-      <tr><th>Associate</th><th>Role</th><th>Assigned Ward</th><th>Submitted</th><th>Drafts</th></tr>
-      ${employees.map(e=>`<tr><td><strong>${e.name}</strong></td><td>${e.role}</td><td>${e.ward}</td>
-        <td><span class="badge b-green">${surveys.filter(s=>s.associate===e.name&&s.status==='Submitted').length}</span></td>
-        <td><span class="badge b-amber">${surveys.filter(s=>s.associate===e.name&&s.status==='Draft').length}</span></td></tr>`).join('')}
+  }
+
+  function exportExcel(){
+    const list=getFilteredReportData();
+    const ws=XLSX.utils.json_to_sheet(list);
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Survey_Report');
+    XLSX.writeFile(wb, `PrajaPulse_Report_${document.getElementById('repDate').value}.xlsx`);
+    toast('📊 Excel (.xlsx) downloaded!');
+  }
+  function exportCSV(){
+    const list=getFilteredReportData();
+    if(!list.length){ toast('No records to export'); return; }
+    const keys=Object.keys(list[0]);
+    const csv=keys.join(',')+'\n'+list.map(r=>keys.map(k=>`"${String(r[k]??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+    dlBlob(`PrajaPulse_${document.getElementById('repDate').value}.csv`, csv, 'text/csv');
+  }
+  function exportTXT(){
+    const list=getFilteredReportData();
+    const txt=`PRAJAPULSE SURVEY REPORT (${document.getElementById('repDate').value})\nTotal Records: ${list.length}\n${'='.repeat(60)}\n\n` +
+      list.map((s,i)=>`#${i+1} | ${s.date} | ${s.associate} | ${s.respondent} (${s.phone})\nLocation: ${s.state}, ${s.district}, ${s.ward} (Booth ${s.booth})\nParty: ${s.party} | Issue: ${s.issue} | Satisfaction: ${s.overall}\n${'-'.repeat(50)}`).join('\n');
+    dlBlob(`PrajaPulse_${document.getElementById('repDate').value}.txt`, txt, 'text/plain');
+  }
+  function exportJSON(){
+    dlBlob(`PrajaPulse_${document.getElementById('repDate').value}.json`, JSON.stringify(getFilteredReportData(), null, 2), 'application/json');
+  }
+  function exportAttendanceExcel(){
+    const dt=document.getElementById('globalDate').value, day=attendanceLog[dt]||{};
+    const rows=employees.map(e=>({ Date:dt, Name:e.name, Role:e.role, Zone:e.zone, Ward:e.ward, Status:(day[e.id]?.status||'Not marked'), Remarks:(day[e.id]?.remarks||''), TimeIST:(day[e.id]?.timeIST||'—'), MapURL:(day[e.id]?.mapUrl||'') }));
+    const ws=XLSX.utils.json_to_sheet(rows), wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
+    XLSX.writeFile(wb, `Attendance_${dt}.xlsx`);
+  }
+  function dlBlob(name, content, type){
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name; a.click();
+  }
+
+  // ── USERS & PLACES ──
+  function renderUsers(){
+    document.getElementById('uTotal').textContent=employees.length;
+    document.getElementById('uActive').textContent=employees.filter(e=>e.status==='Active').length;
+    document.getElementById('uBlocked').textContent=employees.filter(e=>e.status==='Blocked').length;
+    document.getElementById('uFA').textContent=employees.filter(e=>e.role==='Field Associate').length;
+    const q=(document.getElementById('userSearch').value||'').toLowerCase();
+    const list=employees.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
+    document.getElementById('userTable').innerHTML=`<table>
+      <tr><th>Name</th><th>Email / Phone</th><th>PIN</th><th>Role / Zone</th><th>Ward</th><th>Status</th><th>Actions</th></tr>
+      ${list.map(e=>`<tr>
+        <td><strong>${e.name}</strong></td>
+        <td>${e.email}<div style="font-size:.72rem;color:var(--muted)">${e.phone}</div></td>
+        <td><code>${e.pin}</code></td>
+        <td>${e.role}<div style="font-size:.72rem;color:var(--muted)">${e.zone}</div></td>
+        <td>${e.ward}</td>
+        <td><span class="badge ${e.status==='Active'?'b-green':'b-red'}">${e.status}</span></td>
+        <td style="display:flex;gap:6px"><button class="btn" onclick="toggleBlock('${e.id}')">${e.status==='Active'?'Block':'Unblock'}</button><button class="btn red" onclick="removeEmp('${e.id}')">Remove</button></td>
+      </tr>`).join('')}
     </table>`;
   }
+  function toggleBlock(id){ const e=employees.find(x=>x.id===id); if(!e)return; e.status=e.status==='Active'?'Blocked':'Active'; persist(); if(USE_BACKEND)fetch(API_URL,{method:'POST',body:JSON.stringify({action:'updateEmployeeStatus',id,status:e.status})}); renderAll(); toast(`✓ ${e.name} is ${e.status}`); }
+  function removeEmp(id){ if(!confirm('Remove employee?'))return; employees=employees.filter(x=>x.id!==id); persist(); if(USE_BACKEND)fetch(API_URL,{method:'POST',body:JSON.stringify({action:'removeEmployee',id})}); renderAll(); toast('Employee removed'); }
 
   function renderPlaces(){
     const q=(document.getElementById('placeSearch').value||'').toLowerCase();
@@ -590,133 +908,46 @@
     </table>`;
   }
 
-  function renderAttendance(){
-    const dt=document.getElementById('globalDate').value;
-    if(!attendanceLog[dt]) attendanceLog[dt]={};
-    const day=attendanceLog[dt];
-    const zones=[...new Set(employees.map(e=>e.zone))];
-    const zf=document.getElementById('attZoneFilter'), curZ=zf.value;
-    zf.innerHTML='<option value="">All Zones</option>'+zones.map(z=>`<option ${z===curZ?'selected':''}>${z}</option>`).join('');
-    document.getElementById('attZoneCards').innerHTML=zones.map(z=>{
-      const staff=employees.filter(e=>e.zone===z);
-      const cnt=st=>staff.filter(e=>(day[e.id]?.status||'Not marked')===st).length;
-      return `<div class="card"><div style="display:flex;justify-content:space-between"><div><strong>${z}</strong><div style="font-size:.73rem;color:var(--muted)">${dt}</div></div><div><strong>${staff.length}</strong></div></div>
-        <div class="zone-mini">
-          <div><strong style="color:var(--accent)">${cnt('Present')}</strong><span>Present</span></div>
-          <div><strong style="color:var(--red)">${cnt('Absent')}</strong><span>Absent</span></div>
-          <div><strong style="color:var(--amber)">${cnt('Half Day')}</strong><span>Half Day</span></div>
-          <div><strong style="color:var(--accent2)">${cnt('Leave')}</strong><span>Leave</span></div>
-        </div></div>`;
-    }).join('');
-    const q=(document.getElementById('attSearch').value||'').toLowerCase();
-    const list=employees.filter(e=>(!curZ||e.zone===curZ)&&(!q||e.name.toLowerCase().includes(q)));
-    document.getElementById('attTable').innerHTML=`<table>
-      <tr><th>Staff</th><th>Role / Zone</th><th>Ward</th><th>Status</th><th>Time (IST)</th><th>Remarks</th></tr>
-      ${list.map(e=>{
-        const rec=day[e.id]||{status:'Not marked',remarks:'',timeIST:'—'};
-        return `<tr><td><strong>${e.name}</strong></td><td>${e.role}<div style="font-size:.72rem;color:var(--muted)">${e.zone}</div></td><td>${e.ward}</td>
-          <td><select style="width:auto" onchange="markAtt('${e.id}',this.value)">${['Not marked','Present','Absent','Half Day','Leave'].map(st=>`<option ${rec.status===st?'selected':''}>${st}</option>`).join('')}</select></td>
-          <td>${rec.timeIST}</td><td><input class="input" style="padding:5px 8px;width:150px" value="${rec.remarks||''}" onchange="markAttRemark('${e.id}',this.value)" /></td></tr>`;
-      }).join('')}
-    </table>`;
-  }
-
-  function markAtt(id,status){
-    const dt=document.getElementById('globalDate').value;
-    if(!attendanceLog[dt]) attendanceLog[dt]={};
-    const time=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
-    attendanceLog[dt][id]={...(attendanceLog[dt][id]||{}),status,timeIST:status==='Not marked'?'—':time};
-    renderAttendance();
-  }
-  function markAttRemark(id,remarks){
-    const dt=document.getElementById('globalDate').value;
-    if(!attendanceLog[dt][id]) attendanceLog[dt][id]={status:'Not marked',timeIST:'—'};
-    attendanceLog[dt][id].remarks=remarks;
-  }
-  async function saveAttendance(){
-    const dt=document.getElementById('globalDate').value;
-    const records=employees.map(e=>{const r=attendanceLog[dt][e.id]||{status:'Not marked',remarks:'',timeIST:'—'};return{date:dt,empId:e.id,name:e.name,role:e.role,zone:e.zone,ward:e.ward,status:r.status,timeIST:r.timeIST,remarks:r.remarks||''};});
-    if(USE_BACKEND) await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'saveAttendance',records})});
-    toast('✓ Attendance saved for '+dt);
-  }
-
-  function renderUsers(){
-    document.getElementById('uTotal').textContent=employees.length;
-    document.getElementById('uActive').textContent=employees.filter(e=>e.status==='Active').length;
-    document.getElementById('uBlocked').textContent=employees.filter(e=>e.status==='Blocked').length;
-    document.getElementById('uFA').textContent=employees.filter(e=>e.role==='Field Associate').length;
-    const q=(document.getElementById('userSearch').value||'').toLowerCase();
-    const list=employees.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
-    document.getElementById('userTable').innerHTML=`<table>
-      <tr><th>Name</th><th>Contact</th><th>Role / Zone</th><th>Ward</th><th>Status</th><th>Actions</th></tr>
-      ${list.map(e=>`<tr><td><strong>${e.name}</strong></td><td>${e.email}<div style="font-size:.72rem;color:var(--muted)">${e.phone}</div></td>
-        <td>${e.role}<div style="font-size:.72rem;color:var(--muted)">${e.zone}</div></td><td>${e.ward}</td>
-        <td><span class="badge ${e.status==='Active'?'b-green':'b-red'}">${e.status}</span></td>
-        <td style="display:flex;gap:6px"><button class="btn" onclick="toggleBlock('${e.id}')">${e.status==='Active'?'Block':'Unblock'}</button><button class="btn red" onclick="removeEmp('${e.id}')">Remove</button></td></tr>`).join('')}
-    </table>`;
-  }
-  function toggleBlock(id){ const e=employees.find(x=>x.id===id); if(!e)return; e.status=e.status==='Active'?'Blocked':'Active'; if(USE_BACKEND)fetch(API_URL,{method:'POST',body:JSON.stringify({action:'updateEmployeeStatus',id,status:e.status})}); renderAll(); toast(`✓ ${e.name} is ${e.status}`); }
-  function removeEmp(id){ if(!confirm('Remove employee?'))return; employees=employees.filter(x=>x.id!==id); renderAll(); toast('Employee removed'); }
-
-  // Survey Submit
-  document.getElementById('surveyForm').addEventListener('submit', async e=>{
-    e.preventDefault();
-    const d=Object.fromEntries(new FormData(e.target).entries());
-    const checkedIssues=[...document.querySelectorAll('#issueChecks input:checked')].map(c=>c.value);
-    const otherIss=document.getElementById('issueOther').value.trim();
-    if(otherIss) checkedIssues.push(otherIss);
-    const selParty=document.getElementById('q6Select').value;
-    const finalParty=selParty==='__CUSTOM__'?document.getElementById('q6Custom').value.trim():selParty;
-
-    const sv={
-      id:'SP-'+(101+surveys.length), ...d,
-      issue: checkedIssues.join(', ') || 'General',
-      party: finalParty || 'Not Specified',
-      q2_issue: checkedIssues.join(', ') || 'General',
-      q6_party: finalParty || 'Not Specified'
-    };
-    surveys.unshift(sv);
-    if(USE_BACKEND) await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'addSurvey',...sv})});
-    e.target.reset();
-    document.getElementById('entryDate').value=todayISO;
-    updatePartyDropdown(); updateRepLabels();
-    renderAll();
-    toast('✓ Survey profile saved!');
-  });
-
+  // ── FORMS ──
   document.getElementById('userForm').addEventListener('submit', async e=>{
-    e.preventDefault(); const d=Object.fromEntries(new FormData(e.target).entries());
-    const emp={id:'EMP-'+(employees.length+1),...d,status:'Active'};
-    employees.push(emp);
+    e.preventDefault();
+    const emp={ id:'EMP-'+(Date.now().toString().slice(-4)), ...Object.fromEntries(new FormData(e.target).entries()), status:'Active' };
+    employees.push(emp); persist();
     if(USE_BACKEND) await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'addEmployee',...emp})});
-    e.target.reset(); closeModal('userModal'); renderAll(); toast('✓ Employee added!');
+    e.target.reset(); closeModal('userModal'); renderAll();
+    toast(`✅ ${emp.name} added & synced everywhere!`);
   });
 
   document.getElementById('placeForm').addEventListener('submit', async e=>{
-    e.preventDefault(); const d=Object.fromEntries(new FormData(e.target).entries());
-    const pl={id:'PL-'+(places.length+1),...d};
-    places.push(pl);
+    e.preventDefault();
+    const pl={ id:'PL-'+(places.length+1), ...Object.fromEntries(new FormData(e.target).entries()) };
+    places.push(pl); persist();
     if(USE_BACKEND) await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'addPlace',...pl})});
-    e.target.reset(); closeModal('placeModal'); renderPlaces(); toast('✓ Location added!');
+    e.target.reset(); closeModal('placeModal'); renderPlaces(); toast('✅ Location added!');
   });
 
-  function dlCSV(name,head,rows){
-    const blob=new Blob([head.join(',')+'\n'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'});
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
-  }
-  function exportSurveysCSV(){
-    dlCSV('PrajaPulse_Surveys.csv',['ID','Date','ElectionType','State','District','Ward','Booth','Associate','Respondent','Phone','Issue','Party','Overall','Status'],
-      surveys.map(s=>[s.id,s.date,s.electionType,s.state,s.district,s.ward,s.booth,s.associate,s.respondent,s.phone,s.issue,s.party,s.overall,s.status]));
-  }
-  function exportAttendanceCSV(){
-    const dt=document.getElementById('globalDate').value, day=attendanceLog[dt]||{};
-    dlCSV(`Attendance_${dt}.csv`,['Date','Name','Role','Zone','Ward','Status','TimeIST','Remarks'],
-      employees.map(e=>[dt,e.name,e.role,e.zone,e.ward,(day[e.id]?.status||'Not marked'),(day[e.id]?.timeIST||'—'),(day[e.id]?.remarks||'')]));
-  }
+  document.getElementById('surveyForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const d=Object.fromEntries(new FormData(e.target).entries());
+    const checked=[...document.querySelectorAll('#issueChecks input:checked')].map(c=>c.value);
+    const oth=document.getElementById('issueOther').value.trim(); if(oth) checked.push(oth);
+    const selP=document.getElementById('q6Select').value;
+    const party=selP==='__CUSTOM__'?document.getElementById('q6Custom').value.trim():selP;
+    const sv={
+      id:'SP-'+(101+surveys.length), ...d,
+      associate: isAdmin() ? d.associate : currentUser.name,
+      issue: checked.join(', ') || 'General', q2_issue: checked.join(', ') || 'General',
+      party: party || 'Not Specified', q6_party: party || 'Not Specified', status:'Submitted'
+    };
+    surveys.unshift(sv); persist();
+    if(USE_BACKEND) await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'addSurvey',...sv})});
+    e.target.reset(); document.getElementById('entryDate').value=todayISO;
+    updatePartyDropdown(); updateRepLabels(); renderAll();
+    toast('✅ Survey submitted successfully!');
+  });
 
   updatePartyDropdown();
   updateRepLabels();
-  renderAll();
 </script>
 </body>
 </html>
