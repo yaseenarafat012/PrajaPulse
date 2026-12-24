@@ -8,7 +8,6 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
-  /* ── DARK MODE PRIMARY (Vibrant Enterprise Palette) ── */
   :root, [data-theme="dark"] {
     --bg: #070b14; --bg2: #0d1424; --card: #121b2f; --border: #22304d;
     --text: #f1f5f9; --muted: #94a3b8;
@@ -29,29 +28,23 @@
   body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
   button, input, select, textarea { font-family: inherit; }
 
-  /* ── LOGIN SCREEN ── */
   #loginScreen {
     min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
     background: radial-gradient(circle at 20% 20%, rgba(16,185,129,.14), transparent 45%),
                 radial-gradient(circle at 80% 80%, rgba(99,102,241,.14), transparent 45%), var(--bg);
   }
   .login-card {
-    width: 100%; max-width: 430px; background: var(--card); border: 1px solid var(--border);
-    border-radius: 20px; padding: 34px 30px; box-shadow: var(--shadow);
+    width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 36px 30px; box-shadow: var(--shadow);
   }
-  .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
   .logo-box {
-    width: 42px; height: 42px; border-radius: 12px;
+    width: 44px; height: 44px; border-radius: 12px;
     background: linear-gradient(135deg, var(--emerald), var(--cyan)); color: #fff;
     display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.05rem;
   }
-  .demo-box {
-    margin-top: 16px; padding: 12px; border-radius: 10px; background: var(--bg2);
-    border: 1px dashed var(--border); font-size: .76rem; color: var(--muted); line-height: 1.65;
-  }
-  .demo-box strong { color: var(--text); }
+  .sync-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; background: var(--emerald-soft); color: var(--emerald); }
 
-  /* ── APP SHELL ── */
   #appShell { display: none; min-height: 100vh; }
   .sidebar {
     width: 260px; background: var(--bg2); border-right: 1px solid var(--border);
@@ -93,7 +86,6 @@
   .page { display: none; }
   .page.active { display: block; }
 
-  /* ── COLORFUL KPI CARDS ── */
   .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
   .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 20px; }
   .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 20px; }
@@ -149,31 +141,29 @@
 </head>
 <body>
 
-<!-- ══════════════════ 1. LOGIN SCREEN ══════════════════ -->
+<!-- ══════════════════ 1. CLEAN SECURE LOGIN ══════════════════ -->
 <div id="loginScreen">
   <div class="login-card">
     <div class="login-brand">
-      <div class="logo-box">PP</div>
+      <div class="logo-box" id="loginLogo">PP</div>
       <div>
-        <h2 style="font-size:1.25rem">PrajaPulse Enterprise</h2>
-        <small style="color:var(--muted)">Role-Based Election & Field Operations CRM</small>
+        <h2 style="font-size:1.25rem" id="loginBrandName">PrajaPulse Enterprise</h2>
+        <small style="color:var(--muted)" id="loginTagline">Election Survey & Field Operations CRM</small>
       </div>
     </div>
     <form id="loginForm">
       <div class="fg" style="margin-bottom:12px">
-        <label>Email or Mobile Number</label>
-        <input class="input" id="loginId" required placeholder="admin@prajapulse.in or 9693314316" />
+        <label>Registered Email or Mobile Number</label>
+        <input class="input" id="loginId" required placeholder="Enter email or 10-digit mobile" />
       </div>
       <div class="fg" style="margin-bottom:16px">
         <label>PIN / Password</label>
-        <input class="input" id="loginPin" type="password" required placeholder="••••" />
+        <input class="input" id="loginPin" type="password" required placeholder="Enter your PIN" />
       </div>
       <button type="submit" class="btn pri" style="width:100%;padding:11px;font-size:.92rem">Sign In Securely →</button>
     </form>
-    <div class="demo-box">
-      <div><strong>Admin Login:</strong> admin@prajapulse.in  |  PIN: <strong>1234</strong></div>
-      <div><strong>Field Staff (Atul):</strong> atul@prajapulse.in (or 9693314316)  |  PIN: <strong>1111</strong></div>
-      <div><strong>Field Staff (Hanzala):</strong> hanzala@prajapulse.in  |  PIN: <strong>2222</strong></div>
+    <div style="margin-top:16px;text-align:center;font-size:.73rem;color:var(--muted)">
+      <span class="sync-pill" id="loginSyncStatus">● Live Cloud Sync Ready</span>
     </div>
   </div>
 </div>
@@ -182,8 +172,8 @@
 <div id="appShell">
   <aside class="sidebar">
     <div class="login-brand" style="padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:10px">
-      <div class="logo-box" style="width:36px;height:36px;font-size:.95rem">PP</div>
-      <div><strong style="font-size:1rem">PrajaPulse</strong><div style="font-size:.7rem;color:var(--muted)" id="roleBanner">Admin Panel</div></div>
+      <div class="logo-box" id="sideLogo" style="width:36px;height:36px;font-size:.95rem">PP</div>
+      <div><strong style="font-size:1rem" id="sideBrandName">PrajaPulse</strong><div style="font-size:.7rem;color:var(--muted)" id="roleBanner">Admin Panel</div></div>
     </div>
 
     <div class="nav-lbl">Workspace</div>
@@ -210,6 +200,8 @@
     <header class="topbar">
       <h1 id="pageTitle">Field Operations Dashboard</h1>
       <div class="top-r">
+        <span class="sync-pill" id="syncBadge">● Live</span>
+        <button class="btn" onclick="syncFromBackend(true)">↻ Sync</button>
         <input type="date" id="globalDate" class="input" style="width:auto" onchange="onDateChange()" />
         <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
         <button class="btn pri" onclick="go('entry')">+ New Survey</button>
@@ -217,8 +209,6 @@
     </header>
 
     <div class="content">
-
-      <!-- ── DASHBOARD (ADMIN) ── -->
       <section class="page" id="pg-dash">
         <div class="grid-4">
           <div class="card kpi" style="--kpi-c:var(--cyan)"><div class="kpi-lbl">Selected Date Entries</div><div class="kpi-val" id="dDateCnt">0</div><div class="kpi-sub" id="dDateSub">Today</div></div>
@@ -226,7 +216,6 @@
           <div class="card kpi" style="--kpi-c:var(--emerald)"><div class="kpi-lbl">Total Entries (All Dates)</div><div class="kpi-val" id="dTotal">0</div><div class="kpi-sub">Synced records</div></div>
           <div class="card kpi" style="--kpi-c:var(--amber)"><div class="kpi-lbl">High Satisfaction</div><div class="kpi-val" id="dSat">0%</div><div class="kpi-sub">Very Satisfied / Satisfied</div></div>
         </div>
-
         <div class="grid-2">
           <div class="card">
             <div class="toolbar" style="justify-content:space-between;margin-bottom:10px">
@@ -249,7 +238,6 @@
             <canvas id="faPerfChart" height="190"></canvas>
           </div>
         </div>
-
         <div class="card">
           <div class="toolbar" style="justify-content:space-between">
             <strong style="font-size:.95rem">Recent Field Submissions</strong>
@@ -259,7 +247,6 @@
         </div>
       </section>
 
-      <!-- ── REPORTING & MULTI-FORMAT EXPORT (ADMIN) ── -->
       <section class="page" id="pg-report">
         <div class="card" style="margin-bottom:18px">
           <h3 style="font-size:1rem;margin-bottom:12px">📥 Date-Wise Data Export Center</h3>
@@ -278,14 +265,12 @@
             <button class="btn" onclick="exportJSON()">🗂️ Download JSON (.json)</button>
           </div>
         </div>
-
         <div class="grid-2">
           <div class="card"><strong style="display:block;margin-bottom:12px">Party-Wise Local Activity</strong><canvas id="partyChart" height="190"></canvas></div>
           <div class="card"><strong style="display:block;margin-bottom:12px">Top Local Issues</strong><canvas id="issueChart" height="190"></canvas></div>
         </div>
       </section>
 
-      <!-- ── PLACES (ADMIN) ── -->
       <section class="page" id="pg-places">
         <div class="card" style="margin-bottom:16px">
           <div class="toolbar" style="justify-content:space-between;margin-bottom:0">
@@ -302,9 +287,7 @@
         </div>
       </section>
 
-      <!-- ── GPS ATTENDANCE (BOTH: RESTRICTED FOR STAFF, FULL FOR ADMIN) ── -->
       <section class="page" id="pg-attendance">
-        <!-- Field Staff Self GPS Check-in Card -->
         <div id="staffAttCard" class="card" style="margin-bottom:18px;display:none">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
             <div>
@@ -317,7 +300,6 @@
           <iframe id="gpsMapPreview" class="map-frame" style="display:none" loading="lazy"></iframe>
         </div>
 
-        <!-- Admin Full Attendance Management -->
         <div id="adminAttPanel" style="display:none">
           <div class="grid-3" id="attZoneCards"></div>
           <div class="card">
@@ -336,7 +318,6 @@
         </div>
       </section>
 
-      <!-- ── USERS / STAFF (ADMIN ONLY) ── -->
       <section class="page" id="pg-users">
         <div class="grid-4">
           <div class="card kpi" style="--kpi-c:var(--cyan)"><div class="kpi-lbl">Total Staff</div><div class="kpi-val" id="uTotal">0</div></div>
@@ -353,7 +334,6 @@
         </div>
       </section>
 
-      <!-- ── NEW SURVEY ENTRY (BOTH) ── -->
       <section class="page" id="pg-entry">
         <div class="card">
           <h3 style="margin-bottom:4px">Universal Field Survey Form</h3>
@@ -375,10 +355,10 @@
               <div class="fg"><label>Respondent Name</label><input name="respondent" required placeholder="Voter name" /></div>
               <div class="fg"><label>Phone Number</label><input name="phone" required placeholder="10-digit mobile" /></div>
               <div class="fg"><label>State (Auto-Loads Parties)</label><select name="state" id="entryState" onchange="updatePartyDropdown()"></select></div>
-              <div class="fg"><label>Lok Sabha</label><input name="lokSabha" placeholder="Constituency" value="Jagatsinghpur" /></div>
-              <div class="fg"><label>Assembly</label><input name="assembly" placeholder="Vidhan Sabha" value="Jagatsinghpur" /></div>
-              <div class="fg"><label>District</label><input name="district" value="Jagatsinghpur" /></div>
-              <div class="fg"><label>Block / ULB</label><input name="block" value="Jagatsinghpur" /></div>
+              <div class="fg"><label>Lok Sabha</label><input name="lokSabha" id="defLokSabha" /></div>
+              <div class="fg"><label>Assembly</label><input name="assembly" id="defAssembly" /></div>
+              <div class="fg"><label>District</label><input name="district" id="defDistrict" /></div>
+              <div class="fg"><label>Block / ULB</label><input name="block" id="defBlock" /></div>
               <div class="fg"><label>Panchayat / Municipality</label><input name="panchayat" placeholder="Optional" /></div>
               <div class="fg"><label>Village / Ward No</label><input name="ward" required placeholder="e.g. Ward 11" /></div>
               <div class="fg"><label>Booth No</label><input name="booth" placeholder="e.g. 13" /></div>
@@ -432,12 +412,10 @@
           </form>
         </div>
       </section>
-
     </div>
   </div>
 </div>
 
-<!-- ADD EMPLOYEE MODAL -->
 <div class="modal-ov" id="userModal">
   <div class="modal">
     <h3 style="margin-bottom:14px">Add New Employee (Auto-Updates Everywhere)</h3>
@@ -459,7 +437,6 @@
   </div>
 </div>
 
-<!-- ADD PLACE MODAL -->
 <div class="modal-ov" id="placeModal">
   <div class="modal">
     <h3 style="margin-bottom:14px">Add Election Location</h3>
@@ -485,10 +462,39 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // ── BACKEND CONFIG ──
-  const API_URL = 'https://script.google.com/macros/s/AKfycbziBNHMDMJPpOKyPbTMysGzgOWr8J-JbRQ00nKvBX_BJadPhA75HVxWFx4TGuwp8qYa/exec';
-  const USE_BACKEND = true;
-  // ── THEME (DARK MODE PRIMARY) ──
+  // ════════════════════════════════════════════════════════════════
+  //  WHITE-LABEL CLIENT CONFIG (Sirf yahan badlein naye client ke liye)
+  // ════════════════════════════════════════════════════════════════
+  const APP_CONFIG = {
+    brandName: 'PrajaPulse Enterprise',
+    shortName: 'PrajaPulse',
+    logoText: 'PP',
+    tagline: 'Election Survey & Field Operations CRM',
+    defaultState: 'Odisha',
+    defaultLokSabha: 'Jagatsinghpur',
+    defaultAssembly: 'Jagatsinghpur',
+    defaultDistrict: 'Jagatsinghpur',
+    defaultBlock: 'Jagatsinghpur',
+    apiUrl: 'https://script.google.com/macros/s/AKfycbziBNHMDMJPpOKyPbTMysGzgOWr8J-JbRQ00nKvBX_BJadPhA75HVxWFx4TGuwp8qYa/exec',
+    useBackend: true
+  };
+
+  // Apply White-Label Branding
+  document.title = APP_CONFIG.brandName;
+  document.getElementById('loginLogo').textContent = APP_CONFIG.logoText;
+  document.getElementById('sideLogo').textContent = APP_CONFIG.logoText;
+  document.getElementById('loginBrandName').textContent = APP_CONFIG.brandName;
+  document.getElementById('sideBrandName').textContent = APP_CONFIG.shortName;
+  document.getElementById('loginTagline').textContent = APP_CONFIG.tagline;
+  document.getElementById('defLokSabha').value = APP_CONFIG.defaultLokSabha;
+  document.getElementById('defAssembly').value = APP_CONFIG.defaultAssembly;
+  document.getElementById('defDistrict').value = APP_CONFIG.defaultDistrict;
+  document.getElementById('defBlock').value = APP_CONFIG.defaultBlock;
+
+  const API_URL = APP_CONFIG.apiUrl;
+  const USE_BACKEND = APP_CONFIG.useBackend;
+
+  // ── THEME ──
   const root = document.documentElement;
   function setTheme(t){ root.setAttribute('data-theme', t); localStorage.setItem('pp_v2_theme', t); document.getElementById('themeBtn').textContent = t==='dark'?'☀️ Light':'🌙 Dark'; }
   setTheme(localStorage.getItem('pp_v2_theme') || 'dark');
@@ -497,13 +503,13 @@
   // ── STATE-WISE PARTIES ──
   const NAT_PARTIES = ['BJP','INC','AAP','BSP','CPI(M)','NPP'];
   const STATE_PARTIES = {
-    'Odisha': ['BJD','OJC'], 'Bihar': ['RJD','JD(U)','LJP(RV)','HAM','VIP','Jan Suraaj','Jan Adhikar Party (JAP)','AIMIM'],
+    'Odisha': ['BJD','OJC'], 'Bihar': ['RJD','JD(U)','LJP(RV)','HAM','VIP','Jan Suraaj','AIMIM'],
     'Punjab': ['SAD','SAD(A)'], 'Uttar Pradesh': ['SP','RLD','SBSP','Apna Dal(S)'],
     'West Bengal': ['AITC (TMC)','ISF'], 'Maharashtra': ['NCP','Shiv Sena','Shiv Sena(UBT)','MNS'],
     'Jharkhand': ['JMM','AJSU'], 'Delhi': [], 'Other State': []
   };
   const stateSel = document.getElementById('entryState');
-  stateSel.innerHTML = Object.keys(STATE_PARTIES).map(s=>`<option ${s==='Odisha'?'selected':''}>${s}</option>`).join('');
+  stateSel.innerHTML = Object.keys(STATE_PARTIES).map(s=>`<option ${s===APP_CONFIG.defaultState?'selected':''}>${s}</option>`).join('');
   function updatePartyDropdown(){
     const list=[...new Set([...(STATE_PARTIES[stateSel.value]||[]),...NAT_PARTIES])];
     document.getElementById('q6Select').innerHTML=list.map(p=>`<option value="${p}">${p}</option>`).join('')+'<option value="__CUSTOM__">Other / Unregistered Party (Type manually)…</option>';
@@ -521,34 +527,19 @@
     document.getElementById('lblQ10').textContent=`10. Overall satisfaction with current ${rep}?`;
   }
 
-  // ── INITIAL STATE (Persisted in localStorage in Demo Mode) ──
   const todayISO = new Date().toISOString().slice(0,10);
   document.getElementById('globalDate').value = todayISO;
   document.getElementById('repDate').value = todayISO;
   document.getElementById('entryDate').value = todayISO;
 
+  // Fallback seed (overwritten automatically by Google Sheet when connected)
   let employees = JSON.parse(localStorage.getItem('pp_emps')) || [
-    { id:'EMP-1', name:'Md Yaseen Arafat', email:'admin@prajapulse.in', phone:'9861000001', pin:'1234', role:'Admin', zone:'Head Office', ward:'All Wards', status:'Active' },
-    { id:'EMP-2', name:'Mohd Haris', email:'haris@prajapulse.in', phone:'9861000002', pin:'1234', role:'MIS Executive', zone:'Head Office', ward:'-', status:'Active' },
-    { id:'EMP-3', name:'Atul Singh', email:'atul@prajapulse.in', phone:'9693314316', pin:'1111', role:'Field Associate', zone:'Field Team', ward:'Ward 11', status:'Active' },
-    { id:'EMP-4', name:'Hanzala', email:'hanzala@prajapulse.in', phone:'9861000003', pin:'2222', role:'Field Associate', zone:'Field Team', ward:'Ward 15', status:'Active' },
-    { id:'EMP-5', name:'Suhail', email:'suhail@prajapulse.in', phone:'9922323851', pin:'3333', role:'Field Associate', zone:'Field Team', ward:'Ward 02', status:'Active' }
+    { id:'EMP-1', name:'Md Yaseen Arafat', email:'admin@prajapulse.in', phone:'9861000001', pin:'1234', role:'Admin', zone:'Head Office', ward:'All Wards', status:'Active' }
   ];
-  let places = JSON.parse(localStorage.getItem('pp_places')) || [
-    { id:'PL-1', state:'Odisha', lokSabha:'Jagatsinghpur', assembly:'Jagatsinghpur-104', district:'Jagatsinghpur', block:'Jagatsinghpur', panchayat:'Municipality', ward:'Ward 11', booth:'13' },
-    { id:'PL-2', state:'Bihar', lokSabha:'Patna Sahib', assembly:'Bankipur', district:'Patna', block:'Patna Sadar', panchayat:'PMC', ward:'Ward 22', booth:'04' }
-  ];
-  let surveys = JSON.parse(localStorage.getItem('pp_surveys')) || [
-    { id:'SP-101', date:todayISO, electionType:'Municipal (Councillor)', associate:'Atul Singh', respondent:'Sameer Dash', phone:'9861166418', state:'Odisha', lokSabha:'Jagatsinghpur', assembly:'Jagatsinghpur', district:'Jagatsinghpur', ward:'Ward 11', booth:'13', issue:'Road, Drainage', party:'BJP', overall:'(B) Satisfied', status:'Submitted' },
-    { id:'SP-102', date:todayISO, electionType:'Municipal (Councillor)', associate:'Hanzala', respondent:'Jaganntha Das', phone:'8908407241', state:'Odisha', lokSabha:'Jagatsinghpur', assembly:'Jagatsinghpur', district:'Jagatsinghpur', ward:'Ward 15', booth:'19', issue:'Drainage', party:'BJD', overall:'(D) Dissatisfied', status:'Submitted' },
-    { id:'SP-103', date:todayISO, electionType:'Municipal (Councillor)', associate:'Hanzala', respondent:'Narayan Nayak', phone:'9937179067', state:'Odisha', lokSabha:'Jagatsinghpur', assembly:'Jagatsinghpur', district:'Jagatsinghpur', ward:'Ward 15', booth:'20', issue:'Sewage, Road', party:'BJP', overall:'(A) Very Satisfied', status:'Submitted' }
-  ];
-  let attendanceLog = JSON.parse(localStorage.getItem('pp_att')) || {
-    [todayISO]: {
-      'EMP-1': { status:'Present', remarks:'Head Office', timeIST:'09:15 AM', lat:'20.2961', lng:'85.8245', mapUrl:'https://www.google.com/maps?q=20.2961,85.8245' },
-      'EMP-5': { status:'Leave', remarks:'Sick Leave', timeIST:'—', lat:'', lng:'', mapUrl:'' }
-    }
-  };
+  let places = JSON.parse(localStorage.getItem('pp_places')) || [];
+  let surveys = JSON.parse(localStorage.getItem('pp_surveys')) || [];
+  let attendanceLog = JSON.parse(localStorage.getItem('pp_att')) || {};
+
   function persist(){
     localStorage.setItem('pp_emps', JSON.stringify(employees));
     localStorage.setItem('pp_places', JSON.stringify(places));
@@ -556,14 +547,61 @@
     localStorage.setItem('pp_att', JSON.stringify(attendanceLog));
   }
 
-  let currentUser = null;
-  let cWard, cFA, cParty, cIssue;
+  // ── LIVE BACKEND SYNC (GET from Google Sheets) ──
+  async function syncFromBackend(showToast){
+    if(!USE_BACKEND) return;
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      if(data.status === 'ok'){
+        if(data.employees && data.employees.length){
+          employees = data.employees.map(e=>({
+            id:String(e.ID), name:e.Name, email:String(e.Email||''), phone:String(e.Phone||''),
+            pin:String(e.PIN||'1234'), role:e.Role, zone:e.Zone, ward:e.AssignedWard, status:e.Status||'Active'
+          }));
+        }
+        if(data.places){
+          places = data.places.map(p=>({
+            id:p.ID, state:p.State, lokSabha:p.LokSabha, assembly:p.Assembly, district:p.District,
+            block:p.Block, panchayat:p.Panchayat, ward:p.Ward, booth:p.Booth
+          }));
+        }
+        if(data.surveys){
+          surveys = data.surveys.map(s=>({
+            id:s.ID, date:String(s.Date).slice(0,10), electionType:s.ElectionType, associate:s.Associate,
+            respondent:s.Respondent, phone:s.Phone, state:s.State, lokSabha:s.LokSabha, assembly:s.Assembly,
+            district:s.District, block:s.Block, panchayat:s.Panchayat, ward:s.Ward, booth:s.Booth,
+            issue:s.Q2_BiggestIssue, party:s.Q6_MostActiveParty, overall:s.Q10_OverallSatisfaction, status:s.Status||'Submitted'
+          })).reverse();
+        }
+        if(data.attendance){
+          const rebuilt = {};
+          data.attendance.forEach(a=>{
+            const dt = String(a.Date).slice(0,10);
+            if(!rebuilt[dt]) rebuilt[dt] = {};
+            rebuilt[dt][String(a.EmployeeID)] = {
+              status:a.Status, remarks:a.Remarks||'', timeIST:a.TimeIST||'—', lat:a.Lat||'', lng:a.Lng||'', mapUrl:a.MapURL||''
+            };
+          });
+          attendanceLog = rebuilt;
+        }
+        persist();
+        document.getElementById('syncBadge').textContent = '● Live Synced';
+        document.getElementById('loginSyncStatus').textContent = '● Cloud Database Connected';
+        if(currentUser) renderAll();
+        if(showToast) toast('✅ Synced live with Google Sheets!');
+      }
+    } catch(err){
+      document.getElementById('syncBadge').textContent = '● Offline Cache';
+      if(showToast) toast('⚠️ Using local cache (check API URL / internet)');
+    }
+  }
 
+  let currentUser = null, cWard, cFA, cParty, cIssue;
   function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2800); }
   function openModal(id){ document.getElementById(id).classList.add('open'); }
   function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 
-  // ── AUTHENTICATION (ROLE-BASED) ──
   document.getElementById('loginForm').addEventListener('submit', e=>{
     e.preventDefault();
     const id=document.getElementById('loginId').value.trim().toLowerCase();
@@ -593,16 +631,13 @@
     document.getElementById('uNameChip').textContent = currentUser.name;
     document.getElementById('uRoleChip').textContent = currentUser.role;
     document.getElementById('roleBanner').textContent = adm ? 'Admin Management' : 'Field Associate';
-
     document.querySelectorAll('.admin-only').forEach(el => el.style.display = adm ? 'flex' : 'none');
     document.getElementById('adminAttPanel').style.display = adm ? 'block' : 'none';
     document.getElementById('staffAttCard').style.display = adm ? 'none' : 'block';
-
-    // Default landing page by role
     go(adm ? 'dash' : 'attendance');
   }
 
-  function go(pg, el){
+  function go(pg){
     if(!isAdmin() && !['attendance','entry'].includes(pg)) return;
     document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
     document.getElementById('pg-'+pg).classList.add('active');
@@ -621,13 +656,11 @@
     renderAll();
   }
 
-  // ── RENDER ALL ──
   function renderAll(){
     if(!currentUser) return;
     const dt=document.getElementById('globalDate').value;
     const dateSurveys=surveys.filter(s=>s.date===dt);
     const satCnt=surveys.filter(s=>/Satisfied/i.test(s.overall)&&!/Dissatisfied/i.test(s.overall)).length;
-
     document.getElementById('navTotal').textContent=surveys.length;
     document.getElementById('dDateCnt').textContent=dateSurveys.length;
     document.getElementById('dDateSub').textContent=dt;
@@ -635,7 +668,6 @@
     document.getElementById('dTotal').textContent=surveys.length;
     document.getElementById('dSat').textContent=surveys.length?Math.round((satCnt/surveys.length)*100)+'%':'0%';
 
-    // Associate dropdown: locked to self for Field Staff, all active for Admin
     const assocSel=document.getElementById('entryAssoc');
     if(isAdmin()){
       assocSel.innerHTML=employees.filter(e=>e.status==='Active').map(e=>`<option>${e.name}</option>`).join('');
@@ -644,48 +676,26 @@
       assocSel.innerHTML=`<option>${currentUser.name}</option>`;
       assocSel.disabled=true;
     }
-
-    renderDashTable();
-    renderDashCharts();
-    renderPlaces();
-    renderAttendance();
-    renderUsers();
-    renderReporting();
+    renderDashTable(); renderDashCharts(); renderPlaces(); renderAttendance(); renderUsers(); renderReporting();
   }
 
-  // ── DASHBOARD CHARTS (Ward/Assembly by Date + Associate Performance) ──
   function renderDashCharts(){
     if(!isAdmin()) return;
-    const dt=document.getElementById('globalDate').value;
-    const grp=document.getElementById('dashGroupBy').value;
-
+    const dt=document.getElementById('globalDate').value, grp=document.getElementById('dashGroupBy').value;
     const grpMap={};
-    surveys.filter(s=>s.date===dt).forEach(s=>{
-      const k=(s[grp]||'Unassigned').trim();
-      grpMap[k]=(grpMap[k]||0)+1;
-    });
+    surveys.filter(s=>s.date===dt).forEach(s=>{ const k=(s[grp]||'Unassigned').trim(); grpMap[k]=(grpMap[k]||0)+1; });
     if(cWard) cWard.destroy();
     cWard=new Chart(document.getElementById('wardDateChart'),{
-      type:'bar',
-      data:{ labels:Object.keys(grpMap).length?Object.keys(grpMap):['No Data'], datasets:[{ label:`Entries (${dt})`, data:Object.keys(grpMap).length?Object.values(grpMap):[0], backgroundColor:'#06b6d4', borderRadius:7 }] },
+      type:'bar', data:{ labels:Object.keys(grpMap).length?Object.keys(grpMap):['No Data'], datasets:[{ data:Object.keys(grpMap).length?Object.values(grpMap):[0], backgroundColor:'#06b6d4', borderRadius:7 }] },
       options:{ plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:'#94a3b8' } }, y:{ ticks:{ color:'#94a3b8', stepSize:1 }, grid:{ color:'rgba(148,163,184,.12)' } } } }
     });
-
     const fas=employees.filter(e=>e.role==='Field Associate'||e.role==='Team Lead');
-    const labels=fas.map(e=>e.name);
-    const selData=fas.map(e=>surveys.filter(s=>s.associate===e.name && s.date===dt).length);
-    const allData=fas.map(e=>surveys.filter(s=>s.associate===e.name).length);
-
     if(cFA) cFA.destroy();
     cFA=new Chart(document.getElementById('faPerfChart'),{
-      type:'bar',
-      data:{
-        labels,
-        datasets:[
-          { label:'Selected Date', data:selData, backgroundColor:'#06b6d4', borderRadius:6 },
-          { label:'All-Time Total', data:allData, backgroundColor:'#10b981', borderRadius:6 }
-        ]
-      },
+      type:'bar', data:{ labels:fas.map(e=>e.name), datasets:[
+        { label:'Selected Date', data:fas.map(e=>surveys.filter(s=>s.associate===e.name && s.date===dt).length), backgroundColor:'#06b6d4', borderRadius:6 },
+        { label:'All-Time Total', data:fas.map(e=>surveys.filter(s=>s.associate===e.name).length), backgroundColor:'#10b981', borderRadius:6 }
+      ]},
       options:{ plugins:{ legend:{ labels:{ color:'#94a3b8' } } }, scales:{ x:{ ticks:{ color:'#94a3b8' } }, y:{ ticks:{ color:'#94a3b8', stepSize:1 }, grid:{ color:'rgba(148,163,184,.12)' } } } }
     });
   }
@@ -698,51 +708,31 @@
       ${list.map(s=>`<tr>
         <td><strong>${s.date}</strong></td>
         <td>${s.state} · ${s.assembly||s.district||''}<div style="font-size:.72rem;color:var(--muted)">${s.ward} / B-${s.booth||'-'}</div></td>
-        <td>${s.associate}</td>
-        <td>${s.respondent}<div style="font-size:.72rem;color:var(--muted)">${s.phone}</div></td>
-        <td>${s.issue}</td>
-        <td><span class="badge b-cyan">${s.party}</span></td>
+        <td>${s.associate}</td><td>${s.respondent}<div style="font-size:.72rem;color:var(--muted)">${s.phone}</div></td>
+        <td>${s.issue}</td><td><span class="badge b-cyan">${s.party}</span></td>
         <td><span class="badge ${/Dissatisfied/i.test(s.overall)?'b-red':'b-green'}">${s.overall}</span></td>
       </tr>`).join('')}
     </table>`;
   }
 
-  // ── GPS ATTENDANCE (MANDATORY GPS + ONE USER ONE ATTENDANCE) ──
   function renderAttendance(){
     const dt=document.getElementById('globalDate').value;
     if(!attendanceLog[dt]) attendanceLog[dt]={};
     const day=attendanceLog[dt];
-
-    // Field Staff Self Card
     if(!isAdmin()){
-      const myRec=day[currentUser.id];
-      const btn=document.getElementById('btnMarkGPS');
-      const box=document.getElementById('gpsStatusBox');
-      const map=document.getElementById('gpsMapPreview');
+      const myRec=day[currentUser.id], btn=document.getElementById('btnMarkGPS'), box=document.getElementById('gpsStatusBox'), map=document.getElementById('gpsMapPreview');
       if(myRec && myRec.status!=='Not marked'){
-        btn.disabled=true;
-        btn.textContent=`✅ Attendance Locked (${myRec.status})`;
+        btn.disabled=true; btn.textContent=`✅ Attendance Locked (${myRec.status})`;
         box.innerHTML=`Marked at <strong>${myRec.timeIST}</strong> | Location: <strong>${myRec.lat}, ${myRec.lng}</strong> ${myRec.mapUrl?`· <a href="${myRec.mapUrl}" target="_blank" style="color:var(--emerald)">Open Google Maps ↗</a>`:''}`;
-        if(myRec.lat && myRec.lng){
-          map.style.display='block';
-          map.src=`https://maps.google.com/maps?q=${myRec.lat},${myRec.lng}&z=15&output=embed`;
-        }
-      } else {
-        btn.disabled=false;
-        btn.textContent='📍 Capture GPS & Mark Present';
-        box.textContent='Location not captured yet for '+dt;
-        map.style.display='none';
-      }
+        if(myRec.lat && myRec.lng){ map.style.display='block'; map.src=`https://maps.google.com/maps?q=${myRec.lat},${myRec.lng}&z=15&output=embed`; }
+      } else { btn.disabled=false; btn.textContent='📍 Capture GPS & Mark Present'; box.textContent='Location not captured yet for '+dt; map.style.display='none'; }
       return;
     }
-
-    // Admin Attendance View
     const zones=[...new Set(employees.map(e=>e.zone))];
     const zf=document.getElementById('attZoneFilter'), curZ=zf.value;
     zf.innerHTML='<option value="">All Zones</option>'+zones.map(z=>`<option ${z===curZ?'selected':''}>${z}</option>`).join('');
     document.getElementById('attZoneCards').innerHTML=zones.map(z=>{
-      const stf=employees.filter(e=>e.zone===z);
-      const c=st=>stf.filter(e=>(day[e.id]?.status||'Not marked')===st).length;
+      const stf=employees.filter(e=>e.zone===z), c=st=>stf.filter(e=>(day[e.id]?.status||'Not marked')===st).length;
       return `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${z}</strong><span class="badge b-cyan">Total: ${stf.length}</span></div>
         <div class="zone-mini">
           <div><strong style="color:var(--emerald)">${c('Present')}</strong><span>Present</span></div>
@@ -751,7 +741,6 @@
           <div><strong style="color:var(--indigo)">${c('Leave')}</strong><span>Leave</span></div>
         </div></div>`;
     }).join('');
-
     const q=(document.getElementById('attSearch').value||'').toLowerCase();
     const list=employees.filter(e=>(!curZ||e.zone===curZ)&&(!q||e.name.toLowerCase().includes(q)));
     document.getElementById('attTable').innerHTML=`<table>
@@ -774,8 +763,7 @@
     const dt=document.getElementById('globalDate').value;
     if(attendanceLog[dt]?.[currentUser.id]){ toast('Attendance already marked today!'); return; }
     if(!navigator.geolocation){ alert('GPS not supported on this device!'); return; }
-    const box=document.getElementById('gpsStatusBox');
-    box.textContent='🛰️ Capturing live GPS coordinates… Please allow location access.';
+    const box=document.getElementById('gpsStatusBox'); box.textContent='🛰️ Capturing live GPS coordinates…';
     navigator.geolocation.getCurrentPosition(async pos=>{
       const lat=pos.coords.latitude.toFixed(6), lng=pos.coords.longitude.toFixed(6);
       const mapUrl=`https://www.google.com/maps?q=${lat},${lng}`;
@@ -783,26 +771,18 @@
       if(!attendanceLog[dt]) attendanceLog[dt]={};
       attendanceLog[dt][currentUser.id]={ status:'Present', remarks:'GPS Verified', timeIST, lat, lng, mapUrl };
       persist();
-      if(USE_BACKEND){
-        await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'markSelfAttendance',date:dt,empId:currentUser.id,name:currentUser.name,role:currentUser.role,zone:currentUser.zone,ward:currentUser.ward,timeIST,lat,lng,mapUrl})});
-      }
-      renderAttendance();
-      toast('✅ GPS Attendance marked & locked for today!');
-    }, err=>{
-      box.textContent='❌ GPS Permission Denied! Attendance requires live location.';
-    }, { enableHighAccuracy:true, timeout:10000 });
+      if(USE_BACKEND) await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'markSelfAttendance',date:dt,empId:currentUser.id,name:currentUser.name,role:currentUser.role,zone:currentUser.zone,ward:currentUser.ward,timeIST,lat,lng,mapUrl})});
+      renderAttendance(); toast('✅ GPS Attendance marked & locked!');
+    }, ()=>{ box.textContent='❌ GPS Permission Denied! Attendance requires live location.'; }, { enableHighAccuracy:true, timeout:10000 });
   }
 
   function adminMarkAtt(empId,status){
-    const dt=document.getElementById('globalDate').value;
-    if(!attendanceLog[dt]) attendanceLog[dt]={};
+    const dt=document.getElementById('globalDate').value; if(!attendanceLog[dt]) attendanceLog[dt]={};
     const timeIST=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
-    attendanceLog[dt][empId]={...(attendanceLog[dt][empId]||{}),status,timeIST:status==='Not marked'?'—':timeIST};
-    persist(); renderAttendance();
+    attendanceLog[dt][empId]={...(attendanceLog[dt][empId]||{}),status,timeIST:status==='Not marked'?'—':timeIST}; persist(); renderAttendance();
   }
   function adminMarkNote(empId,remarks){
-    const dt=document.getElementById('globalDate').value;
-    if(!attendanceLog[dt][empId]) attendanceLog[dt][empId]={status:'Not marked',timeIST:'—'};
+    const dt=document.getElementById('globalDate').value; if(!attendanceLog[dt][empId]) attendanceLog[dt][empId]={status:'Not marked',timeIST:'—'};
     attendanceLog[dt][empId].remarks=remarks; persist();
   }
   async function saveAttendance(){
@@ -812,141 +792,63 @@
     persist(); toast('✅ Attendance saved for '+dt);
   }
 
-  // ── REPORTING & MULTI-FORMAT EXPORTS ──
   function getFilteredReportData(){
-    const mode=document.getElementById('repDateMode').value;
-    const dt=document.getElementById('repDate').value;
+    const mode=document.getElementById('repDateMode').value, dt=document.getElementById('repDate').value;
     return mode==='all'?surveys:surveys.filter(s=>s.date===dt);
   }
   function renderReporting(){
     if(!isAdmin()) return;
-    const list=getFilteredReportData();
-    document.getElementById('repMatchCount').textContent=`${list.length} records matched`;
+    const list=getFilteredReportData(); document.getElementById('repMatchCount').textContent=`${list.length} records matched`;
     const pCnt={}, iCnt={};
-    list.forEach(s=>{
-      pCnt[s.party]=(pCnt[s.party]||0)+1;
-      (s.issue||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(i=>iCnt[i]=(iCnt[i]||0)+1);
-    });
+    list.forEach(s=>{ pCnt[s.party]=(pCnt[s.party]||0)+1; (s.issue||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(i=>iCnt[i]=(iCnt[i]||0)+1); });
     if(cParty) cParty.destroy();
-    cParty=new Chart(document.getElementById('partyChart'),{
-      type:'doughnut', data:{ labels:Object.keys(pCnt), datasets:[{ data:Object.values(pCnt), backgroundColor:['#f97316','#10b981','#06b6d4','#6366f1','#f43f5e'], borderWidth:0 }] },
-      options:{ plugins:{ legend:{ position:'bottom', labels:{ color:'#94a3b8' } } } }
-    });
+    cParty=new Chart(document.getElementById('partyChart'),{ type:'doughnut', data:{ labels:Object.keys(pCnt), datasets:[{ data:Object.values(pCnt), backgroundColor:['#f97316','#10b981','#06b6d4','#6366f1','#f43f5e'], borderWidth:0 }] }, options:{ plugins:{ legend:{ position:'bottom', labels:{ color:'#94a3b8' } } } } });
     if(cIssue) cIssue.destroy();
-    cIssue=new Chart(document.getElementById('issueChart'),{
-      type:'bar', data:{ labels:Object.keys(iCnt), datasets:[{ data:Object.values(iCnt), backgroundColor:'#6366f1', borderRadius:6 }] },
-      options:{ plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:'#94a3b8' } }, y:{ ticks:{ color:'#94a3b8', stepSize:1 } } } }
-    });
+    cIssue=new Chart(document.getElementById('issueChart'),{ type:'bar', data:{ labels:Object.keys(iCnt), datasets:[{ data:Object.values(iCnt), backgroundColor:'#6366f1', borderRadius:6 }] }, options:{ plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:'#94a3b8' } }, y:{ ticks:{ color:'#94a3b8', stepSize:1 } } } } });
   }
+  function exportExcel(){ const ws=XLSX.utils.json_to_sheet(getFilteredReportData()), wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Survey_Report'); XLSX.writeFile(wb,`${APP_CONFIG.shortName}_Report_${document.getElementById('repDate').value}.xlsx`); toast('📊 Excel (.xlsx) downloaded!'); }
+  function exportCSV(){ const list=getFilteredReportData(); if(!list.length){toast('No records');return;} const keys=Object.keys(list[0]); const csv=keys.join(',')+'\n'+list.map(r=>keys.map(k=>`"${String(r[k]??'').replace(/"/g,'""')}"`).join(',')).join('\n'); dlBlob(`${APP_CONFIG.shortName}_${document.getElementById('repDate').value}.csv`,csv,'text/csv'); }
+  function exportTXT(){ const list=getFilteredReportData(); const txt=`${APP_CONFIG.brandName} REPORT (${document.getElementById('repDate').value})\nTotal: ${list.length}\n${'='.repeat(55)}\n\n`+list.map((s,i)=>`#${i+1} | ${s.date} | ${s.associate} | ${s.respondent} (${s.phone})\n${s.state}, ${s.district}, ${s.ward} (B-${s.booth})\nParty: ${s.party} | Issue: ${s.issue} | ${s.overall}\n${'-'.repeat(45)}`).join('\n'); dlBlob(`${APP_CONFIG.shortName}_${document.getElementById('repDate').value}.txt`,txt,'text/plain'); }
+  function exportJSON(){ dlBlob(`${APP_CONFIG.shortName}_${document.getElementById('repDate').value}.json`,JSON.stringify(getFilteredReportData(),null,2),'application/json'); }
+  function exportAttendanceExcel(){ const dt=document.getElementById('globalDate').value, day=attendanceLog[dt]||{}; const rows=employees.map(e=>({Date:dt,Name:e.name,Role:e.role,Zone:e.zone,Ward:e.ward,Status:(day[e.id]?.status||'Not marked'),Remarks:(day[e.id]?.remarks||''),TimeIST:(day[e.id]?.timeIST||'—'),MapURL:(day[e.id]?.mapUrl||'')})); const ws=XLSX.utils.json_to_sheet(rows), wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Attendance'); XLSX.writeFile(wb,`Attendance_${dt}.xlsx`); }
+  function dlBlob(name,content,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name; a.click(); }
 
-  function exportExcel(){
-    const list=getFilteredReportData();
-    const ws=XLSX.utils.json_to_sheet(list);
-    const wb=XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Survey_Report');
-    XLSX.writeFile(wb, `PrajaPulse_Report_${document.getElementById('repDate').value}.xlsx`);
-    toast('📊 Excel (.xlsx) downloaded!');
-  }
-  function exportCSV(){
-    const list=getFilteredReportData();
-    if(!list.length){ toast('No records to export'); return; }
-    const keys=Object.keys(list[0]);
-    const csv=keys.join(',')+'\n'+list.map(r=>keys.map(k=>`"${String(r[k]??'').replace(/"/g,'""')}"`).join(',')).join('\n');
-    dlBlob(`PrajaPulse_${document.getElementById('repDate').value}.csv`, csv, 'text/csv');
-  }
-  function exportTXT(){
-    const list=getFilteredReportData();
-    const txt=`PRAJAPULSE SURVEY REPORT (${document.getElementById('repDate').value})\nTotal Records: ${list.length}\n${'='.repeat(60)}\n\n` +
-      list.map((s,i)=>`#${i+1} | ${s.date} | ${s.associate} | ${s.respondent} (${s.phone})\nLocation: ${s.state}, ${s.district}, ${s.ward} (Booth ${s.booth})\nParty: ${s.party} | Issue: ${s.issue} | Satisfaction: ${s.overall}\n${'-'.repeat(50)}`).join('\n');
-    dlBlob(`PrajaPulse_${document.getElementById('repDate').value}.txt`, txt, 'text/plain');
-  }
-  function exportJSON(){
-    dlBlob(`PrajaPulse_${document.getElementById('repDate').value}.json`, JSON.stringify(getFilteredReportData(), null, 2), 'application/json');
-  }
-  function exportAttendanceExcel(){
-    const dt=document.getElementById('globalDate').value, day=attendanceLog[dt]||{};
-    const rows=employees.map(e=>({ Date:dt, Name:e.name, Role:e.role, Zone:e.zone, Ward:e.ward, Status:(day[e.id]?.status||'Not marked'), Remarks:(day[e.id]?.remarks||''), TimeIST:(day[e.id]?.timeIST||'—'), MapURL:(day[e.id]?.mapUrl||'') }));
-    const ws=XLSX.utils.json_to_sheet(rows), wb=XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
-    XLSX.writeFile(wb, `Attendance_${dt}.xlsx`);
-  }
-  function dlBlob(name, content, type){
-    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name; a.click();
-  }
-
-  // ── USERS & PLACES ──
   function renderUsers(){
-    document.getElementById('uTotal').textContent=employees.length;
-    document.getElementById('uActive').textContent=employees.filter(e=>e.status==='Active').length;
-    document.getElementById('uBlocked').textContent=employees.filter(e=>e.status==='Blocked').length;
-    document.getElementById('uFA').textContent=employees.filter(e=>e.role==='Field Associate').length;
-    const q=(document.getElementById('userSearch').value||'').toLowerCase();
-    const list=employees.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
+    document.getElementById('uTotal').textContent=employees.length; document.getElementById('uActive').textContent=employees.filter(e=>e.status==='Active').length;
+    document.getElementById('uBlocked').textContent=employees.filter(e=>e.status==='Blocked').length; document.getElementById('uFA').textContent=employees.filter(e=>e.role==='Field Associate').length;
+    const q=(document.getElementById('userSearch').value||'').toLowerCase(), list=employees.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
     document.getElementById('userTable').innerHTML=`<table>
       <tr><th>Name</th><th>Email / Phone</th><th>PIN</th><th>Role / Zone</th><th>Ward</th><th>Status</th><th>Actions</th></tr>
-      ${list.map(e=>`<tr>
-        <td><strong>${e.name}</strong></td>
-        <td>${e.email}<div style="font-size:.72rem;color:var(--muted)">${e.phone}</div></td>
-        <td><code>${e.pin}</code></td>
-        <td>${e.role}<div style="font-size:.72rem;color:var(--muted)">${e.zone}</div></td>
-        <td>${e.ward}</td>
-        <td><span class="badge ${e.status==='Active'?'b-green':'b-red'}">${e.status}</span></td>
-        <td style="display:flex;gap:6px"><button class="btn" onclick="toggleBlock('${e.id}')">${e.status==='Active'?'Block':'Unblock'}</button><button class="btn red" onclick="removeEmp('${e.id}')">Remove</button></td>
-      </tr>`).join('')}
+      ${list.map(e=>`<tr><td><strong>${e.name}</strong></td><td>${e.email}<div style="font-size:.72rem;color:var(--muted)">${e.phone}</div></td><td><code>${e.pin}</code></td><td>${e.role}<div style="font-size:.72rem;color:var(--muted)">${e.zone}</div></td><td>${e.ward}</td><td><span class="badge ${e.status==='Active'?'b-green':'b-red'}">${e.status}</span></td><td style="display:flex;gap:6px"><button class="btn" onclick="toggleBlock('${e.id}')">${e.status==='Active'?'Block':'Unblock'}</button><button class="btn red" onclick="removeEmp('${e.id}')">Remove</button></td></tr>`).join('')}
     </table>`;
   }
   function toggleBlock(id){ const e=employees.find(x=>x.id===id); if(!e)return; e.status=e.status==='Active'?'Blocked':'Active'; persist(); if(USE_BACKEND)fetch(API_URL,{method:'POST',body:JSON.stringify({action:'updateEmployeeStatus',id,status:e.status})}); renderAll(); toast(`✓ ${e.name} is ${e.status}`); }
   function removeEmp(id){ if(!confirm('Remove employee?'))return; employees=employees.filter(x=>x.id!==id); persist(); if(USE_BACKEND)fetch(API_URL,{method:'POST',body:JSON.stringify({action:'removeEmployee',id})}); renderAll(); toast('Employee removed'); }
+  function renderPlaces(){ const q=(document.getElementById('placeSearch').value||'').toLowerCase(), list=places.filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q)); document.getElementById('placeTable').innerHTML=`<table><tr><th>State</th><th>Lok Sabha</th><th>Assembly</th><th>District</th><th>Block/ULB</th><th>Panchayat/Muni</th><th>Village/Ward</th><th>Booth</th></tr>${list.map(p=>`<tr><td><strong>${p.state}</strong></td><td>${p.lokSabha}</td><td>${p.assembly}</td><td>${p.district}</td><td>${p.block}</td><td>${p.panchayat}</td><td>${p.ward}</td><td>${p.booth}</td></tr>`).join('')}</table>`; }
 
-  function renderPlaces(){
-    const q=(document.getElementById('placeSearch').value||'').toLowerCase();
-    const list=places.filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q));
-    document.getElementById('placeTable').innerHTML=`<table>
-      <tr><th>State</th><th>Lok Sabha</th><th>Assembly</th><th>District</th><th>Block/ULB</th><th>Panchayat/Muni</th><th>Village/Ward</th><th>Booth</th></tr>
-      ${list.map(p=>`<tr><td><strong>${p.state}</strong></td><td>${p.lokSabha}</td><td>${p.assembly}</td><td>${p.district}</td><td>${p.block}</td><td>${p.panchayat}</td><td>${p.ward}</td><td>${p.booth}</td></tr>`).join('')}
-    </table>`;
-  }
-
-  // ── FORMS ──
   document.getElementById('userForm').addEventListener('submit', async e=>{
-    e.preventDefault();
-    const emp={ id:'EMP-'+(Date.now().toString().slice(-4)), ...Object.fromEntries(new FormData(e.target).entries()), status:'Active' };
-    employees.push(emp); persist();
-    if(USE_BACKEND) await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'addEmployee',...emp})});
-    e.target.reset(); closeModal('userModal'); renderAll();
-    toast(`✅ ${emp.name} added & synced everywhere!`);
+    e.preventDefault(); const emp={ id:'EMP-'+(Date.now().toString().slice(-4)), ...Object.fromEntries(new FormData(e.target).entries()), status:'Active' };
+    employees.push(emp); persist(); if(USE_BACKEND) await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'addEmployee',...emp})});
+    e.target.reset(); closeModal('userModal'); renderAll(); toast(`✅ ${emp.name} added & synced!`);
   });
-
   document.getElementById('placeForm').addEventListener('submit', async e=>{
-    e.preventDefault();
-    const pl={ id:'PL-'+(places.length+1), ...Object.fromEntries(new FormData(e.target).entries()) };
-    places.push(pl); persist();
-    if(USE_BACKEND) await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'addPlace',...pl})});
+    e.preventDefault(); const pl={ id:'PL-'+(Date.now().toString().slice(-4)), ...Object.fromEntries(new FormData(e.target).entries()) };
+    places.push(pl); persist(); if(USE_BACKEND) await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'addPlace',...pl})});
     e.target.reset(); closeModal('placeModal'); renderPlaces(); toast('✅ Location added!');
   });
-
   document.getElementById('surveyForm').addEventListener('submit', async e=>{
-    e.preventDefault();
-    const d=Object.fromEntries(new FormData(e.target).entries());
+    e.preventDefault(); const d=Object.fromEntries(new FormData(e.target).entries());
     const checked=[...document.querySelectorAll('#issueChecks input:checked')].map(c=>c.value);
     const oth=document.getElementById('issueOther').value.trim(); if(oth) checked.push(oth);
-    const selP=document.getElementById('q6Select').value;
-    const party=selP==='__CUSTOM__'?document.getElementById('q6Custom').value.trim():selP;
-    const sv={
-      id:'SP-'+(101+surveys.length), ...d,
-      associate: isAdmin() ? d.associate : currentUser.name,
-      issue: checked.join(', ') || 'General', q2_issue: checked.join(', ') || 'General',
-      party: party || 'Not Specified', q6_party: party || 'Not Specified', status:'Submitted'
-    };
-    surveys.unshift(sv); persist();
-    if(USE_BACKEND) await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'addSurvey',...sv})});
-    e.target.reset(); document.getElementById('entryDate').value=todayISO;
-    updatePartyDropdown(); updateRepLabels(); renderAll();
-    toast('✅ Survey submitted successfully!');
+    const selP=document.getElementById('q6Select').value; const party=selP==='__CUSTOM__'?document.getElementById('q6Custom').value.trim():selP;
+    const sv={ id:'SP-'+(Date.now().toString().slice(-5)), ...d, associate:isAdmin()?d.associate:currentUser.name, issue:checked.join(', ')||'General', q2_issue:checked.join(', ')||'General', party:party||'Not Specified', q6_party:party||'Not Specified', status:'Submitted' };
+    surveys.unshift(sv); persist(); if(USE_BACKEND) await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'addSurvey',...sv})});
+    e.target.reset(); document.getElementById('entryDate').value=todayISO; updatePartyDropdown(); updateRepLabels(); renderAll(); toast('✅ Survey submitted & synced!');
   });
 
   updatePartyDropdown();
   updateRepLabels();
+  syncFromBackend(false);
 </script>
 </body>
 </html>
